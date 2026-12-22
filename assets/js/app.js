@@ -98,7 +98,7 @@
     const tela = $('#tela');
     const vazio = !S.pessoas.length;
     if (vazio && (aba === 'hoje' || aba === 'semana' || aba === 'mes')) tela.innerHTML = telaBoasVindas();
-    else tela.innerHTML = { hoje: telaHoje, semana: telaSemana, mes: telaMes, equipe: telaEquipe, mais: telaMais }[aba]();
+    else tela.innerHTML = faixaExemplo() + { hoje: telaHoje, semana: telaSemana, mes: telaMes, equipe: telaEquipe, mais: telaMais }[aba]();
     document.title = `${{ hoje: 'Hoje', semana: 'Semana', mes: 'Mês', equipe: 'Equipe', mais: 'Mais' }[aba]} · Escala 5x2 · Gestão A&B`;
     conferirNota();
   }
@@ -118,8 +118,8 @@
       <h1>Sua escala <em>5x2</em> pronta em minutos.</h1>
       <p>Cadastre a equipe, toque nos dias de folga e o app monta a semana, o mês, a contagem de gente por dia e as fichas para assinar.</p>
       <div class="acoes">
-        <button class="btn btn-verm" data-acao="nova-pessoa">＋ Começar minha escala</button>
-        <button class="btn btn-sec" data-acao="exemplo">Ver um restaurante de exemplo</button>
+        <button class="btn btn-verm" data-acao="tour">▶ Fazer o tour (1 min)</button>
+        <button class="btn btn-sec" data-acao="nova-pessoa">＋ Começar minha escala</button>
         <a class="btn btn-sec" href="#mais">Importar planilha</a>
       </div>
       <div class="semana-anim" aria-hidden="true">${sem.map((e, i) => `<span class="${e === 'F' ? 'f' : ''}" style="animation-delay:${.15 + i * .08}s"><span>${ES.DIAS[i]}<b>${e === 'F' ? 'folga' : 'trabalho'}</b></span></span>`).join('')}</div>
@@ -390,8 +390,8 @@
         <div id="imp-res" class="pequeno" style="margin-top:10px"></div></section>
       <section class="card"><h2>Cópia de segurança</h2><p class="muted pequeno" style="margin:4px 0 12px">Os dados ficam só neste navegador. Baixe uma cópia para guardar ou passar para outro celular ou computador.</p>
         <div class="acoes"><button class="btn" data-acao="backup">⬇️ Baixar cópia</button><label class="btn arquivo">⬆️ Restaurar cópia<input type="file" id="restaurar" accept=".json,application/json"></label></div></section>
-      <section class="card"><h2>Recomeçar</h2><p class="muted pequeno" style="margin:4px 0 12px">Carregar o exemplo ou apagar tudo troca a equipe atual (dá para desfazer logo depois).</p>
-        <div class="acoes"><button class="btn" data-acao="exemplo">Carregar exemplo</button><button class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div></section>
+      <section class="card"><h2>Tour e exemplo</h2><p class="muted pequeno" style="margin:4px 0 12px">O tour mostra o app com um restaurante de exemplo. Se você já tem uma escala, ela fica guardada e volta quando você apagar o exemplo.</p>
+        <div class="acoes"><button class="btn btn-pri" data-acao="tour">▶ Ver o tour</button><button class="btn" data-acao="exemplo">Carregar exemplo</button><button class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div></section>
     </div>
     <section class="card faq" style="margin-top:16px"><h2>Como funciona a escala 5x2</h2>
       <details open><summary>O que é a 5x2?</summary><p>A pessoa trabalha 5 dias e folga 2 em toda semana. As folgas podem ser seguidas (sábado e domingo) ou separadas (segunda e quinta), e são as mesmas toda semana.</p></details>
@@ -736,10 +736,11 @@
       case 'filtro': S.filtro = b.dataset.id; salvar(); render(); break;
       case 'exemplo': {
         const antes = S.pessoas.length ? foto() : null;
-        const ex = ES.exemplo(); S.unidades = ex.unidades; S.pessoas = ex.pessoas; S.filtro = 'todas'; salvar();
-        if (location.hash !== '#hoje') location.hash = '#hoje'; else render();
-        toast('Exemplo carregado: 2 restaurantes, 16 pessoas', antes); break;
+        carregarExemplo();
+        irPara('hoje', () => toast('Exemplo carregado: 2 restaurantes, 16 pessoas', antes)); break;
       }
+      case 'tour': tourIr(-1); break;
+      case 'apagar-exemplo': apagarExemplo(); break;
       case 'nova-pessoa': abrirPessoa(null, { unidadeId: b.dataset.u }); break;
       case 'abrir-pessoa': fecharModal(); abrirPessoa(b.dataset.id, { aba: b.closest('.grade-mes') ? 'cal' : 'dados' }); break;
       case 'aba-pessoa': if (modalCtx) { if (modalCtx.aba === 'dados') lerForm(); modalCtx.aba = b.dataset.aba; if (b.dataset.aba === 'dados' && !rasc) rasc = JSON.parse(JSON.stringify(pessoa(modalCtx.id))); atualizarModalPessoa(); } break;
@@ -805,7 +806,7 @@
         if (!confirm('Apagar todas as unidades e pessoas deste aparelho?')) break;
         const antes = foto(); S.unidades = []; S.pessoas = []; salvar(); render(); toast('Tudo apagado', antes); break;
       }
-      case 'desfazer': { const t = $('#toast'); if (t._desfazer) { voltarFoto(t._desfazer); t.hidden = true; t._desfazer = null; } break; }
+      case 'desfazer': { const t = $('#toast'); if (t._desfazer) { if (modalCtx && modalCtx.tipo === 'unidade' && !modalCtx.id) fecharModal(); voltarFoto(t._desfazer); t.hidden = true; t._desfazer = null; } break; }
     }
   });
   function atualizarModalPessoaNovo() { $('#modal-corpo').innerHTML = corpoPessoa(modalCtx); ligarFormPessoa(); $('#f-nome').focus(); }
@@ -826,13 +827,164 @@
     }
   });
   document.addEventListener('keydown', e => {
+    if (tour && teclaTour(e)) return;
     if (e.key === 'Escape') { if (!$('#menu-dia').hidden) fecharMenu(); else if (!$('#modal').hidden) fecharModal(); }
   });
   window.addEventListener('scroll', () => { if (!$('#menu-dia').hidden) fecharMenu(); }, { passive: true });
   $('#modal').addEventListener('scroll', () => { if (!$('#menu-dia').hidden) fecharMenu(); }, true);
-  window.addEventListener('hashchange', () => { fecharModal(); render(); $('#tela').focus({ preventScroll: true }); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => {
+    fecharModal(); render(); $('#tela').focus({ preventScroll: true }); window.scrollTo(0, 0);
+    if (depoisDeIr) { const f = depoisDeIr; depoisDeIr = null; f(); }
+  });
   window.addEventListener('storage', e => { if (e.key === CHAVE) { S = carregar(); render(); } });
 
+
+  /* ---------- exemplo e tour guiado ---------- */
+  const CHAVE_ANTES = 'escala5x2:antesExemplo', CHAVE_TOUR = 'escala5x2:tourVisto';
+  const lerLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const gravarLS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* sem espaço */ } };
+  const exemploAtivo = () => S.unidades.some(u => u.id.startsWith('ex-'));
+  const temEscalaGuardada = () => { try { const x = JSON.parse(lerLS(CHAVE_ANTES)); return !!(x && x.pessoas && x.pessoas.length); } catch (e) { return false; } };
+  /** Troca a equipe pelo exemplo. Se havia uma escala de verdade, ela fica guardada para voltar depois. */
+  function carregarExemplo() {
+    if (!exemploAtivo()) gravarLS(CHAVE_ANTES, S.pessoas.length ? foto() : null);
+    const ex = ES.exemplo(); S.unidades = ex.unidades; S.pessoas = ex.pessoas; S.filtro = 'todas'; salvar();
+  }
+  /** Tira o exemplo (unidades e pessoas "ex-") e devolve a escala guardada, se houver. Dá para desfazer. */
+  function apagarExemplo() {
+    const antes = foto();
+    let salvo = null; try { salvo = JSON.parse(lerLS(CHAVE_ANTES)); } catch (e) { salvo = null; }
+    let us = S.unidades.filter(u => !u.id.startsWith('ex-')), ps = S.pessoas.filter(p => !p.id.startsWith('ex-'));
+    if (salvo && Array.isArray(salvo.unidades) && Array.isArray(salvo.pessoas)) {
+      us = us.concat(salvo.unidades.filter(u => u && !us.some(x => x.id === u.id)));
+      ps = ps.concat(salvo.pessoas.filter(p => p && !ps.some(x => x.id === p.id)));
+    }
+    S.unidades = us; S.pessoas = ps; S.filtro = 'todas'; S = higienizar(S); salvar();
+    if (S.pessoas.length) irPara('hoje', () => toast('Exemplo apagado. Esta é a sua escala ✓', antes));
+    else irPara('equipe', () => { if (!S.unidades.length) abrirUnidade(null); toast('Exemplo apagado ✓', antes); });
+  }
+  const faixaExemplo = () => exemploAtivo() && !tour ? `<div class="faixa-exemplo"><span>👀 Você está vendo um <b>restaurante de exemplo</b> com nomes inventados.</span>
+    <span class="acoes"><button class="btn btn-peq" data-acao="tour">▶ Ver o tour</button><button class="btn btn-peq btn-verm" data-acao="apagar-exemplo">🧹 Apagar exemplo e ${temEscalaGuardada() ? 'voltar para a minha escala' : 'começar do zero'}</button></span></div>` : '';
+
+  const PASSOS = [
+    { aba: 'hoje', alvo: '.kpis', titulo: 'O dia num olhar', texto: 'Quantas pessoas estão na casa, quantas estão de folga e quantas horas a equipe trabalha no dia. As setas ‹ › lá em cima mostram outros dias.' },
+    { aba: 'hoje', alvo: '.kpi-nota', titulo: 'Nota da escala', texto: 'Começa em 100 e perde pontos quando falta folga, o intervalo é curto, alguém passa de 44h na semana ou um dia fica sem ninguém. Toque nela para ver o que ajustar.' },
+    { aba: 'hoje', alvo: '.linha-tempo', card: true, titulo: 'Linha do tempo', texto: 'Cada barra é o turno de uma pessoa, separado por função. A linha vermelha marca a hora de agora. Tocando numa barra você abre a ficha da pessoa.' },
+    { aba: 'semana', alvo: '.grade-semana thead', titulo: 'O movimento de cada dia', texto: 'Toque no dia para mudar: normal, 🔥 forte, 🚫 sem folga (ninguém folga), 😌 calmo ou 🔒 fechado. As folgas automáticas seguem isso.' },
+    { aba: 'semana', alvo: '.grade-semana tbody tr:not(.grupo-cab)', titulo: 'Dar ou tirar folga', texto: 'Cada quadradinho é um dia. Toque para trocar entre T (trabalho) e FOLGA. Na 5x2 cada pessoa tem 2 folgas por semana.' },
+    { aba: 'semana', alvo: '[data-acao="distribuir"]', titulo: '✨ Distribuir folgas', texto: 'Quer ir mais rápido? O app monta as folgas da equipe toda sozinho, deixando mais gente nos dias fortes. Antes de aplicar ele mostra o que muda, e dá para desfazer.' },
+    { aba: 'semana', alvo: '.grade-semana tfoot', titulo: 'Quanta gente fica', texto: 'Aqui embaixo aparece quantas pessoas trabalham em cada dia, no total e por função. Vermelho é dia aberto sem ninguém.' },
+    { aba: 'mes', alvo: '.grade-mes', titulo: 'O mês inteiro', texto: 'Toque no dia de alguém para marcar férias, atestado ou trocar a folga só naquela data. Os feriados nacionais aparecem com ★.' },
+    { aba: 'mes', alvo: '[data-acao="imprimir-fichas"]', titulo: 'Fichas para assinar', texto: 'Imprima a ficha do mês de cada pessoa, pronta para assinar, ou o quadro do mês para pendurar na cozinha.' },
+    { aba: 'equipe', alvo: '#tela .cab .acoes', titulo: 'Cadastre a sua equipe', texto: 'Uma pessoa por vez ou várias de uma vez, colando uma lista. Você põe a hora de entrada e o app calcula a saída (8h24 de trabalho + 1h de intervalo).' },
+    { aba: 'mais', alvo: '#imp-arquivo', card: true, titulo: 'Já tem planilha?', texto: 'Importe a escala da sua planilha (.xlsx ou .csv). Tudo fica só neste aparelho, sem login. De vez em quando, baixe uma cópia de segurança.' }
+  ];
+  let tour = null, alvoTour = null, depoisDeIr = null, rafTour = 0;
+  function irPara(aba, depois) {
+    if (abaAtual() === aba && location.hash) { render(); window.scrollTo(0, 0); if (depois) depois(); }
+    else { depoisDeIr = depois || null; location.hash = '#' + aba; }
+  }
+  function tourIr(i) {
+    const n = PASSOS.length;
+    tour = { i: Math.max(-1, Math.min(n, i)) };
+    fecharModal();
+    $('#tour').hidden = false; document.body.classList.add('em-tour');
+    if (tour.i < 0 || tour.i >= n) { alvoTour = null; desenharBalao(); return; }
+    irPara(PASSOS[tour.i].aba, desenharBalao);
+  }
+  function fecharTour() {
+    tour = null; alvoTour = null;
+    $('#tour').hidden = true; document.body.classList.remove('em-tour');
+    render();
+  }
+  function acharAlvo(p) {
+    let el = $(p.alvo);
+    if (el && p.card) el = el.closest('.card') || el;
+    return el && el.getClientRects().length ? el : null;
+  }
+  function desenharBalao() {
+    if (!tour) return;
+    const i = tour.i, n = PASSOS.length, bal = $('#tour .tour-balao');
+    if (i < 0) {
+      const propria = S.pessoas.length && !exemploAtivo();
+      bal.innerHTML = `<div class="tour-emoji" aria-hidden="true">👋</div><h2 id="tour-titulo">${propria ? 'Tour guiado' : 'Primeira vez aqui?'}</h2>
+        <p>Em 1 minuto eu mostro como montar a escala 5x2 usando um restaurante de exemplo, com nomes inventados.${propria ? ' A sua escala fica guardada e volta no final.' : ' No final você apaga o exemplo e começa a sua.'}</p>
+        <div class="tour-botoes"><button class="btn" data-tour="fechar">Agora não</button><button class="btn btn-verm" data-tour="comecar">Começar o tour ›</button></div>`;
+    } else if (i >= n) {
+      const volta = temEscalaGuardada();
+      bal.innerHTML = `<div class="tour-emoji" aria-hidden="true">🎉</div><h2 id="tour-titulo">Pronto, agora é com você!</h2>
+        <p>${volta ? 'Apague o exemplo para voltar para a sua escala.' : 'Apague o exemplo e comece a sua escala do zero: primeiro o nome do restaurante, depois a equipe.'}</p>
+        <div class="tour-botoes coluna"><button class="btn btn-verm" data-tour="apagar">🧹 Apagar o exemplo e ${volta ? 'voltar para a minha escala' : 'começar do zero'}</button><button class="btn" data-tour="continuar">Continuar vendo o exemplo</button></div>
+        <p class="pequeno muted" style="margin-top:12px">O tour fica em Mais, se quiser ver de novo.</p>`;
+    } else {
+      const p = PASSOS[i];
+      bal.innerHTML = `<div class="tour-topo"><span class="tour-conta">${i + 1} de ${n}</span><button class="tour-x" data-tour="pular">Pular tour ✕</button></div>
+        <h2 id="tour-titulo">${p.titulo}</h2><p>${p.texto}</p>
+        <div class="tour-progresso" aria-hidden="true"><i style="width:${(i + 1) / n * 100}%"></i></div>
+        <div class="tour-botoes">${i > 0 ? '<button class="btn" data-tour="voltar">‹ Voltar</button>' : ''}<button class="btn btn-pri" data-tour="proximo">${i === n - 1 ? 'Terminar ✓' : 'Próximo ›'}</button></div>`;
+    }
+    alvoTour = i >= 0 && i < n ? acharAlvo(PASSOS[i]) : null;
+    bal.classList.remove('entra'); void bal.offsetWidth; bal.classList.add('entra');
+    if (alvoTour) rolarAte(alvoTour);
+    posicionarTour();
+    const foco = bal.querySelector('.btn-verm, .btn-pri'); if (foco) foco.focus({ preventScroll: true });
+  }
+  function rolarAte(el) {
+    const topo = $('.topo').offsetHeight, r = el.getBoundingClientRect();
+    const mob = innerWidth <= 760, livre = innerHeight - topo;
+    const dy = mob || r.height > livre - 60 ? r.top - topo - 14 : r.top + r.height / 2 - (topo + livre / 2);
+    window.scrollBy({ top: dy, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const t = el.closest('.tabela-rolagem'); if (t) t.scrollLeft = 0;
+  }
+  function posicionarTour() {
+    if (!tour) return;
+    const luz = $('#tour .tour-luz'), bal = $('#tour .tour-balao');
+    const el = alvoTour && document.contains(alvoTour) ? alvoTour : null;
+    $('#tour').classList.toggle('sem-alvo', !el);
+    bal.classList.toggle('centro', !el);
+    if (!el) { bal.style.top = bal.style.left = ''; return; }
+    const r = el.getBoundingClientRect(), f = 6;
+    const top = Math.max(4, r.top - f), left = Math.max(4, r.left - f);
+    const bottom = Math.min(innerHeight - 4, r.bottom + f), right = Math.min(innerWidth - 4, r.right + f);
+    Object.assign(luz.style, { top: top + 'px', left: left + 'px', width: Math.max(0, right - left) + 'px', height: Math.max(0, bottom - top) + 'px' });
+    if (innerWidth <= 760) { bal.style.top = bal.style.left = ''; bal.classList.toggle('em-cima', (top + bottom) / 2 > innerHeight * 0.58); return; }
+    const w = bal.offsetWidth, h = bal.offsetHeight;
+    let y = bottom + 14;
+    if (y + h > innerHeight - 12) y = top - 14 - h;
+    if (y < 12) y = innerHeight - h - 16;
+    bal.style.top = y + 'px';
+    bal.style.left = Math.max(12, Math.min(left, innerWidth - w - 12)) + 'px';
+  }
+  const reposicionarTour = () => { if (tour && !rafTour) rafTour = requestAnimationFrame(() => { rafTour = 0; posicionarTour(); }); };
+  window.addEventListener('scroll', reposicionarTour, { passive: true });
+  window.addEventListener('resize', reposicionarTour);
+  $('#tour').addEventListener('click', e => {
+    const b = e.target.closest('[data-tour]'); if (!b || !tour) return;
+    switch (b.dataset.tour) {
+      case 'comecar': gravarLS(CHAVE_TOUR, '1'); carregarExemplo(); tourIr(0); break;
+      case 'fechar': gravarLS(CHAVE_TOUR, '1'); fecharTour(); break;
+      case 'proximo': tourIr(tour.i + 1); break;
+      case 'voltar': tourIr(tour.i - 1); break;
+      case 'pular': tourIr(PASSOS.length); break;
+      case 'apagar': fecharTour(); apagarExemplo(); break;
+      case 'continuar': fecharTour(); break;
+    }
+  });
+  function teclaTour(e) {
+    const n = PASSOS.length, i = tour.i;
+    if (e.key === 'Escape') { e.preventDefault(); if (i < 0) { gravarLS(CHAVE_TOUR, '1'); fecharTour(); } else if (i >= n) fecharTour(); else tourIr(n); return true; }
+    if (e.key === 'ArrowRight' && i >= 0 && i < n) { tourIr(i + 1); return true; }
+    if (e.key === 'ArrowLeft' && i > 0 && i < n) { tourIr(i - 1); return true; }
+    if (e.key === 'Tab') { // o foco fica dentro do balão
+      const bs = $$('#tour .tour-balao button'); if (!bs.length) return true;
+      const a = bs.indexOf(document.activeElement);
+      const prox = e.shiftKey ? (a <= 0 ? bs.length - 1 : a - 1) : (a < 0 || a === bs.length - 1 ? 0 : a + 1);
+      e.preventDefault(); bs[prox].focus(); return true;
+    }
+    return false;
+  }
+
   render();
+  if (!lerLS(CHAVE_TOUR) && !S.pessoas.length) tourIr(-1);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
