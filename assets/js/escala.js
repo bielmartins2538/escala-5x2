@@ -2,6 +2,7 @@
 (function () {
   const ES = window.ES = window.ES || {};
 
+  const SEM_FOLGA = 3; // movimento do dia em que ninguém pode folgar
   const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   const DIAS_LONGOS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
   const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -139,6 +140,13 @@
         const ruins = [0, 1, 2, 3, 4, 5, 6].filter(d => !aberto[d] && !(p.folgas || []).includes(d));
         if (ruins.length) add('aviso', 3, `${p.nome.split(' ')[0]} está na escala de ${ruins.map(d => DIAS[d]).join(' e ')}, mas ${u.nome} fecha nesse dia.`, { pessoaId: p.id });
       });
+      const mov = u.movimento || [];
+      const travados = [0, 1, 2, 3, 4, 5, 6].filter(d => aberto[d] && mov[d] === SEM_FOLGA);
+      equipe.forEach(p => {
+        const ruins = (p.folgas || []).filter(d => travados.includes(d));
+        if (ruins.length) add('erro', 6, `${p.nome.split(' ')[0]} folga ${ruins.map(d => DIAS_LONGOS[d].toLowerCase()).join(' e ')}, mas em ${u.nome} ninguém folga nesse dia.`, { pessoaId: p.id });
+      });
+      if (travados.length && 7 - travados.length < 2) add('erro', 5, `${u.nome}: com ${travados.length} dias sem folga não sobram 2 dias para as folgas da semana.`, { unidadeId: u.id });
       const grupos = {};
       equipe.forEach(p => { const c = categoria(p.funcao); if (!c.semCobertura) (grupos[c.id] = grupos[c.id] || { c, gente: [] }).gente.push(p); });
       const sozinhos = [];
@@ -153,11 +161,13 @@
       const cob = coberturaSemana(equipe);
       const abertos = [0, 1, 2, 3, 4, 5, 6].filter(d => aberto[d]);
       const media = abertos.reduce((s, d) => s + cob[d], 0) / (abertos.length || 1);
-      abertos.filter(d => (u.movimento || [])[d] === 2 && cob[d] < media - 0.01).forEach(d =>
+      abertos.filter(d => mov[d] === 2 && cob[d] < media - 0.01).forEach(d =>
         add('dica', 2, `${u.nome}: ${DIAS_LONGOS[d]} é dia forte, mas tem menos gente (${cob[d]}) que a média da semana (${media.toFixed(1).replace('.', ',')}).`, { unidadeId: u.id }));
       if (aberto[6] && y != null) {
         const semDomingo = equipe.filter(p => resumoMes(p, y, m).domingosFolga === 0);
-        if (semDomingo.length) add('dica', 2, `${u.nome}: ${semDomingo.length} pessoa${semDomingo.length > 1 ? 's' : ''} sem nenhum domingo de folga em ${MESES[m]}. Confira a regra de domingos da convenção coletiva.`, { unidadeId: u.id, lista: semDomingo.map(p => p.id) });
+        if (semDomingo.length) add('dica', 2, mov[6] === SEM_FOLGA
+          ? `${u.nome}: domingo está como "sem folga", então ninguém folga domingo em ${MESES[m]}. A lei pede que a folga caia num domingo de tempos em tempos (o prazo depende da atividade e da convenção coletiva). Dá para dar um domingo de folga a cada pessoa na aba Mês.`
+          : `${u.nome}: ${semDomingo.length} pessoa${semDomingo.length > 1 ? 's' : ''} sem nenhum domingo de folga em ${MESES[m]}. Confira a regra de domingos da convenção coletiva.`, { unidadeId: u.id, lista: semDomingo.map(p => p.id) });
       }
     });
     const ordem = { erro: 0, aviso: 1, dica: 2 };
@@ -170,16 +180,23 @@
   /** Sugere 2 folgas por pessoa. Usa primeiro os dias em que a casa fecha; depois tira gente de onde sobra mais
    *  em relação ao movimento do dia (calmo pede ~80% da equipe de um dia normal, forte ~125%),
    *  espalha as folgas dentro de cada função e nunca deixa uma função de 2+ pessoas sem ninguém num dia aberto.
-   *  Administrativo e eventos não entram na conta: se estiverem sem 2 folgas, ficam com sábado e domingo. */
+   *  Dia marcado como "sem folga" nunca recebe folga (a não ser que a semana não tenha outros 2 dias).
+   *  Administrativo e eventos não entram na conta: se estiverem sem 2 folgas, ficam com sábado e domingo
+   *  (ou com os primeiros dias livres, se o fim de semana for "sem folga"). */
   function distribuir(unidade, equipe, opcoes = {}) {
     const aberto = unidade.aberto || [1, 1, 1, 1, 1, 1, 1];
     const mov = unidade.movimento || [1, 1, 1, 1, 1, 1, 1];
-    const dem = d => !aberto[d] ? 0 : [0.8, 1, 1.25][mov[d] ?? 1];
+    const dem = d => !aberto[d] ? 0 : [0.8, 1, 1.25, 0][mov[d] ?? 1];
+    const travado = d => aberto[d] && mov[d] === SEM_FOLGA; // dia em que ninguém pode folgar
     const seguidos = (a, b) => b - a === 1 || (a === 0 && b === 6);
     const muda = p => !opcoes.apenas || opcoes.apenas.has(p.id);
     const resultado = {};
     const casa = equipe.filter(p => !categoria(p.funcao).semCobertura);
-    equipe.filter(p => categoria(p.funcao).semCobertura && muda(p)).forEach(p => { resultado[p.id] = (p.folgas || []).length === 2 ? [...p.folgas].sort((a, b) => a - b) : [5, 6]; });
+    const livres = [5, 6, 0, 1, 2, 3, 4].filter(d => !travado(d));
+    equipe.filter(p => categoria(p.funcao).semCobertura && muda(p)).forEach(p => {
+      const f = p.folgas || [];
+      resultado[p.id] = f.length === 2 && !f.some(travado) ? [...f].sort((a, b) => a - b) : (livres.length >= 2 ? livres.slice(0, 2) : [5, 6]).sort((a, b) => a - b);
+    });
     const N = casa.length || 1;
     const trab = [0, 1, 2, 3, 4, 5, 6].map(d => casa.filter(p => !muda(p) ? !(p.folgas || []).includes(d) : true).length);
     const grupos = {};
@@ -188,7 +205,7 @@
       const gN = gente.length;
       const trabG = [0, 1, 2, 3, 4, 5, 6].map(d => gente.filter(p => !muda(p) ? !(p.folgas || []).includes(d) : true).length);
       gente.filter(muda).forEach(p => {
-        const nota = d => dem(d) === 0 ? 1000 : trab[d] / (N * dem(d)) + 0.6 * (trabG[d] - 1) / gN - (gN >= 2 && trabG[d] <= 1 ? 5 : 0);
+        const nota = d => travado(d) ? -1000 : dem(d) === 0 ? 1000 : trab[d] / (N * dem(d)) + 0.6 * (trabG[d] - 1) / gN - (gN >= 2 && trabG[d] <= 1 ? 5 : 0);
         const atual = [...(p.folgas || [])].sort((x, y) => x - y).join(',');
         let melhor = null, maior = -Infinity;
         for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) {
@@ -276,6 +293,6 @@
     DIAS, DIAS_LONGOS, MESES, ESTADOS, JORNADAS, CATEGORIAS, pad, norm, categoria,
     hm, relogio, duracao, duracaoCurta, intervaloTxt, turno, saida, horarioTxt,
     diaSemana, iso, deIso, diasNoMes, feriados, estadoDia, resumoMes, listaDatas, listaDias,
-    coberturaSemana, saude, distribuir, importarPlanilha
+    coberturaSemana, saude, distribuir, importarPlanilha, SEM_FOLGA
   });
 })();

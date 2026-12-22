@@ -6,7 +6,7 @@
   const SITE_GAB = 'https://bielmartins2538.github.io/gestao-ab/';
   const WHATS_GAB = 'https://wa.me/5516991212551?text=' + encodeURIComponent('Olá! Usei o app Escala 5x2 e quero conhecer o Gestão A&B.');
   const FUNCOES = ['Garçom', 'Garçonete', 'Cozinheiro(a)', 'Aux. Cozinha', 'Chef de Cozinha', 'Chapeiro', 'Sushiman', 'Aux. Sushiman', 'Pizzaiolo', 'Aux. Pizzaiolo', 'Barman', 'Caixa', 'Gerente', 'Faxineira', 'Motoboy', 'Aux. Administrativo', 'Aux. Produção', 'Copeiro(a)', 'Hostess', 'Aux. Eventos'];
-  const MOV = [{ nome: 'calmo', emoji: '😌' }, { nome: 'normal', emoji: '' }, { nome: 'forte', emoji: '🔥' }];
+  const MOV = [{ nome: 'calmo', emoji: '😌' }, { nome: 'normal', emoji: '' }, { nome: 'forte', emoji: '🔥' }, { nome: 'sem folga', emoji: '🚫' }];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -29,7 +29,7 @@
       ids.add(u.id);
       const ab = Array.isArray(u.aberto) ? u.aberto : [];
       const mv = Array.isArray(u.movimento) ? u.movimento : [];
-      return { id: texto(u.id, 40), nome: texto(u.nome, 60) || 'Unidade', aberto: [0, 1, 2, 3, 4, 5, 6].map(d => (ab[d] === 0 || ab[d] === false) ? 0 : 1), movimento: [0, 1, 2, 3, 4, 5, 6].map(d => int(mv[d], 0, 2, 1)) };
+      return { id: texto(u.id, 40), nome: texto(u.nome, 60) || 'Unidade', aberto: [0, 1, 2, 3, 4, 5, 6].map(d => (ab[d] === 0 || ab[d] === false) ? 0 : 1), movimento: [0, 1, 2, 3, 4, 5, 6].map(d => int(mv[d], 0, 3, 1)) };
     });
     const pids = new Set();
     s.pessoas = (Array.isArray(x.pessoas) ? x.pessoas : []).filter(p => p && typeof p.id === 'string' && ids.has(p.unidadeId) && !pids.has(p.id)).slice(0, 1000).map(p => {
@@ -268,7 +268,7 @@
       const r = n / max; return `--c:hsl(214 60% ${92 - r * 62}%);--ct:${r > .55 ? '#fff' : 'var(--tinta)'}`;
     };
     return `<section class="card">
-      <div class="card-cab"><div><h2>${esc(u.nome)}</h2><span class="muted pequeno">${eq.length} pessoa${eq.length === 1 ? '' : 's'} · toque no movimento do dia para mudar (calmo, normal, forte, fechado)</span></div>
+      <div class="card-cab"><div><h2>${esc(u.nome)}</h2><span class="muted pequeno">${eq.length} pessoa${eq.length === 1 ? '' : 's'} · toque no movimento do dia para mudar (normal, forte, sem folga, calmo, fechado)</span></div>
         <div class="acoes"><button class="btn btn-pri" data-acao="distribuir" data-u="${esc(u.id)}">✨ Distribuir folgas</button><button class="btn" data-acao="editar-unidade" data-id="${esc(u.id)}">Editar unidade</button></div></div>
       <div class="tabela-rolagem"><table class="grade-semana">
         <thead><tr><th class="col-nome" scope="col">Equipe</th>${ES.DIAS.map((n, d) => `<th scope="col">${n}${movBtn(d)}</th>`).join('')}</tr></thead>
@@ -290,7 +290,7 @@
     const eq = equipeDe(uid);
     const faltando = eq.filter(p => p.folgas.length !== 2).length;
     abrirModal(`Distribuir folgas · ${u.nome}`, `
-      <p class="muted">O app dá 2 folgas para cada pessoa, primeiro nos dias em que a casa fecha, depois nos dias calmos, e espalha as folgas de cada função para não deixar um dia sem ninguém. Os dias fortes ficam com mais gente.</p>
+      <p class="muted">O app dá 2 folgas para cada pessoa, primeiro nos dias em que a casa fecha, depois nos dias calmos, e espalha as folgas de cada função para não deixar um dia sem ninguém. Os dias fortes ficam com mais gente e nos dias 🚫 sem folga ninguém folga.</p>
       <div class="form" style="margin-top:14px">
         <fieldset class="campo"><legend>Quem recebe folgas novas</legend>
           <label><input type="radio" name="d-quem" value="todos" checked> Toda a equipe da unidade (${eq.length})</label>
@@ -398,6 +398,7 @@
       <details><summary>De onde vem o 8h24?</summary><p>42 horas por semana ÷ 5 dias = 8h24 por dia. Somando 1 hora de intervalo, a pessoa fica 9h24 no restaurante: entra 14:00 e sai 23:24. Com 44h (o limite da lei) são 8h48 por dia; com 40h, 8h.</p></details>
       <details><summary>Intervalo e descanso entre turnos</summary><p>Quem trabalha mais de 6 horas por dia tem direito a pelo menos 1 hora e no máximo 2 horas de intervalo (CLT, art. 71), salvo acordo ou convenção. Entre o fim de um turno e o começo do outro precisa haver pelo menos 11 horas de descanso (art. 66). O app avisa quando a escala não cumpre isso.</p></details>
       <details><summary>E o domingo?</summary><p>A folga semanal deve cair no domingo de tempos em tempos. De quanto em quanto tempo depende da atividade e da convenção coletiva do sindicato da sua cidade. O app avisa quem não tem nenhum domingo de folga no mês para você conferir.</p></details>
+      <details><summary>Dá para ninguém folgar no fim de semana?</summary><p>Sim. Na aba Semana, toque no movimento do sábado e do domingo até aparecer 🚫 sem folga. O botão "Distribuir folgas" passa a dar as 2 folgas só de segunda a sexta, e a nota avisa se alguém ficar de folga num desses dias. Lembre que a folga precisa cair num domingo de tempos em tempos: dá para dar esse domingo na aba Mês.</p></details>
       <details><summary>Feriados</summary><p>O app marca os feriados nacionais (★). Feriados do estado e da cidade não entram. Como fica o trabalho em feriado (folga compensatória ou pagamento em dobro) segue a convenção coletiva.</p></details>
       <details><summary>Isso substitui o contador?</summary><p>Não. O app organiza e confere a escala, mas as regras da sua convenção coletiva e a orientação do contador ou do jurídico vêm primeiro.</p></details>
     </section>
@@ -457,7 +458,7 @@
       <label class="campo" id="f-jornada-outra-c" ${jOutra ? '' : 'hidden'}><span>Horas por dia (hh:mm)</span><input id="f-jornada-outra" type="time" value="${esc(ES.relogio(r.jornadaMin))}"></label>
       <div class="resultado-horario" id="f-resultado"></div>
       <fieldset class="campo"><legend>Folgas da semana <span class="muted">(toque em 2 dias)</span></legend>
-        <div class="dias-escolha">${ES.DIAS.map((n, d) => `<button type="button" data-acao="f-folga" data-d="${d}" aria-pressed="${r.folgas.includes(d)}">${n}</button>`).join('')}</div>
+        <div class="dias-escolha">${ES.DIAS.map((n, d) => `<button type="button" data-acao="f-folga" data-d="${d}" aria-pressed="${r.folgas.includes(d)}"${diaSemFolga(r.unidadeId, d) ? ' title="Dia sem folga nesta unidade"' : ''}>${n}${diaSemFolga(r.unidadeId, d) ? ' 🚫' : ''}</button>`).join('')}</div>
         <span class="dica-campo" id="f-folgas-txt"></span></fieldset>
       <details class="abrir" ${r.antes ? 'open' : ''}><summary>Horário de antes do 5x2 (opcional, para comparar)</summary>
         <div class="form-2"><label class="campo"><span>Entrada antes</span><input id="f-a-ent" type="time" value="${esc(r.antes ? r.antes.entrada : '')}"></label><label class="campo"><span>Saída antes</span><input id="f-a-sai" type="time" value="${esc(r.antes ? r.antes.saida : '')}"></label></div>
@@ -486,7 +487,8 @@
       ? `<div><small>Horário 5x2</small><span class="grande">${esc(r.entrada)} – ${ES.relogio(t.fim)}</span>${t.fim > 1440 ? '<small>sai no dia seguinte</small>' : ''}</div><div style="text-align:right"><small>${ES.duracao(r.jornadaMin)} por dia + ${ES.intervaloTxt(r.intervaloMin)} de intervalo</small><b>${ES.duracaoCurta(sem)} por semana</b> ${ok ? '✓' : '⚠️'}</div>`
       : '<div><small>Horário 5x2</small><span class="grande">--:--</span></div><small>Escolha a hora de entrada</small>';
     const n = r.folgas.length;
-    $('#f-folgas-txt').innerHTML = n === 2 ? `<span class="ok-txt">✓ Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
+    const travados = r.folgas.filter(d => diaSemFolga(r.unidadeId, d));
+    $('#f-folgas-txt').innerHTML = travados.length ? `<span class="mal-txt">🚫 ${esc(ES.listaDias(travados))}: nesta unidade ninguém folga nesse dia.</span>` : n === 2 ? `<span class="ok-txt">✓ Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
     const at = $('#f-antes-txt');
     if (r.antes && t) {
       let dur = (ES.hm(r.antes.saida) - ES.hm(r.antes.entrada) + 1440) % 1440 - r.antes.intervaloMin;
@@ -586,7 +588,7 @@
     abrirModal(u ? 'Editar unidade' : 'Nova unidade', `<form class="form" id="form-unidade">
       <label class="campo"><span>Nome da unidade (restaurante)</span><input id="u-nome" value="${esc(rascU.nome)}" maxlength="60" placeholder="Ex.: Restaurante Centro"></label>
       <fieldset class="campo"><legend>Movimento de cada dia <span class="muted">(toque para mudar)</span></legend><div class="dias-escolha" id="u-dias"></div>
-      <span class="dica-campo">Calmo, normal, forte ou fechado. O botão "Distribuir folgas" usa isso para deixar mais gente nos dias fortes.</span></fieldset>
+      <span class="dica-campo">Normal, forte, 🚫 sem folga (a equipe toda trabalha), calmo ou fechado. O botão "Distribuir folgas" usa isso para deixar mais gente nos dias fortes e não dar folga nos dias sem folga.</span></fieldset>
       <div class="modal-rodape">${u ? '<button type="button" class="btn btn-perigo" data-acao="excluir-unidade" style="margin-right:auto">Excluir</button>' : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button class="btn btn-pri" type="submit">Salvar</button></div></form>`, { tipo: 'unidade', id });
     desenharDiasUnidade();
     $('#form-unidade').addEventListener('submit', e => {
@@ -598,12 +600,14 @@
     });
   }
   function desenharDiasUnidade() {
-    $('#u-dias').innerHTML = ES.DIAS.map((n, d) => { const r = rascU; const t = !r.aberto[d] ? '🔒' : MOV[r.movimento[d]].emoji || '•'; return `<button type="button" data-acao="u-dia" data-d="${d}" aria-pressed="${!r.aberto[d]}" title="${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}">${n}<br><span style="font-size:15px">${t}</span><br><small style="font-weight:600">${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}</small></button>`; }).join('');
+    $('#u-dias').innerHTML = ES.DIAS.map((n, d) => { const r = rascU; const t = !r.aberto[d] ? '🔒' : MOV[r.movimento[d]].emoji || '•'; return `<button type="button" data-acao="u-dia" data-d="${d}" aria-pressed="${!r.aberto[d]}" aria-label="${ES.DIAS_LONGOS[d]}: ${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}" title="${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}">${n}<br><span style="font-size:15px">${t}</span><br><small style="font-weight:600">${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}</small></button>`; }).join('');
   }
-  const cicloMov = (u, d) => { // normal → forte → calmo → fechado → normal
+  const cicloMov = (u, d) => { // normal → forte → sem folga → calmo → fechado → normal
     if (!u.aberto[d]) { u.aberto[d] = 1; u.movimento[d] = 1; return; }
-    if (u.movimento[d] === 1) u.movimento[d] = 2; else if (u.movimento[d] === 2) u.movimento[d] = 0; else u.aberto[d] = 0;
+    const seguinte = { 1: 2, 2: 3, 3: 0 }[u.movimento[d]];
+    if (seguinte != null) u.movimento[d] = seguinte; else u.aberto[d] = 0;
   };
+  const diaSemFolga = (uid, d) => { const u = unidade(uid); return !!u && !!u.aberto[d] && u.movimento[d] === ES.SEM_FOLGA; };
 
   /* ---------- menu do dia (férias, atestado, troca) ---------- */
   let menuCtx = null;
@@ -772,7 +776,8 @@
         const i = p.folgas.indexOf(d); if (i >= 0) p.folgas.splice(i, 1); else p.folgas.push(d);
         salvar(); render();
         const nb = $(`.cel[data-p="${CSS.escape(p.id)}"][data-d="${d}"]`); if (nb) { nb.classList.add('pulse'); nb.focus({ preventScroll: true }); }
-        if (p.folgas.length !== 2) toast(`${primeiro(p.nome)} está com ${p.folgas.length} folga${p.folgas.length === 1 ? '' : 's'} (o 5x2 tem 2)`);
+        if (p.folgas.includes(d) && diaSemFolga(p.unidadeId, d)) toast(`${ES.DIAS_LONGOS[d]} está como 🚫 sem folga nesta unidade`);
+        else if (p.folgas.length !== 2) toast(`${primeiro(p.nome)} está com ${p.folgas.length} folga${p.folgas.length === 1 ? '' : 's'} (o 5x2 tem 2)`);
         break;
       }
       case 'mov': { const u = unidade(b.dataset.u); cicloMov(u, +b.dataset.d); salvar(); render(); const nb = $(`.mov[data-u="${CSS.escape(u.id)}"][data-d="${b.dataset.d}"]`); if (nb) nb.focus({ preventScroll: true }); break; }
