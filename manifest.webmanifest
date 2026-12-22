@@ -1,0 +1,15 @@
+{
+  "name": "Escala 5x2 · Gestão A&B",
+  "short_name": "Escala 5x2",
+  "description": "Monte a escala 5x2 do restaurante: folgas, horários, cobertura por dia e fichas mensais.",
+  "lang": "pt-BR",
+  "start_url": "./#hoje",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF0F3",
+  "theme_color": "#03264C",
+  "icons": [
+    { "src": "assets/img/logo-160.png", "sizes": "160x160", "type": "image/png" },
+    { "src": "assets/img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Escala 5x2 · Gestão A &amp; B</title>
+  <meta name="description" content="Monte a escala 5x2 do seu restaurante em minutos: folgas, horários, cobertura por dia e fichas mensais para assinar. Grátis e sem cadastro.">
+  <meta name="theme-color" content="#03264C">
+  <link rel="icon" href="assets/img/logo-64.png">
+  <link rel="apple-touch-icon" href="assets/img/logo-160.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css?v=3">
+</head>
+<body>
+  <a class="pular" href="#tela">Pular para o conteúdo</a>
+  <header class="topo">
+    <div class="topo-linha">
+      <a class="marca" href="#hoje" aria-label="Escala 5x2, início">
+        <img src="assets/img/logo-160.png" alt="" width="40" height="40">
+        <span><strong>Escala 5x2</strong><small>por Gestão A&amp;B</small></span>
+      </a>
+      <nav class="abas" aria-label="Seções">
+        <a href="#hoje" data-aba="hoje"><span aria-hidden="true">☀️</span>Hoje</a>
+        <a href="#semana" data-aba="semana"><span aria-hidden="true">🗓️</span>Semana</a>
+        <a href="#mes" data-aba="mes"><span aria-hidden="true">📅</span>Mês</a>
+        <a href="#equipe" data-aba="equipe"><span aria-hidden="true">👥</span>Equipe</a>
+        <a href="#mais" data-aba="mais"><span aria-hidden="true">⚙️</span>Mais</a>
+      </nav>
+    </div>
+    <div class="filtro-unidade" id="filtro-unidade" role="group" aria-label="Unidade"></div>
+  </header>
+
+  <main id="tela" tabindex="-1"></main>
+
+  <footer class="rodape">
+    <p>Seus dados ficam só neste aparelho. Nada é enviado para a internet.</p>
+    <p>Feito pela <a href="https://bielmartins2538.github.io/gestao-ab/" target="_blank" rel="noopener">Gestão A&amp;B · Consultoria em Alimentos e Bebidas</a></p>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-fundo" data-fechar></div>
+    <div class="modal-caixa" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-topo"><h2 id="modal-titulo"></h2><button class="btn-icone" data-fechar aria-label="Fechar">✕</button></div>
+      <div class="modal-corpo" id="modal-corpo"></div>
+    </div>
+  </div>
+  <div class="menu-dia" id="menu-dia" hidden role="menu"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="impressao" aria-hidden="true"></div>
+
+  <script src="assets/js/escala.js?v=3"></script>
+  <script src="assets/js/planilha.js?v=3"></script>
+  <script src="assets/js/exemplo.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>
