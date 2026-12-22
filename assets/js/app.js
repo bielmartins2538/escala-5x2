@@ -6,7 +6,7 @@
   const SITE_GAB = 'https://bielmartins2538.github.io/gestao-ab/';
   const WHATS_GAB = 'https://wa.me/5516991212551?text=' + encodeURIComponent('Olá! Usei o app Escala 5x2 e quero conhecer o Gestão A&B.');
   const FUNCOES = ['Garçom', 'Garçonete', 'Cozinheiro(a)', 'Aux. Cozinha', 'Chef de Cozinha', 'Chapeiro', 'Sushiman', 'Aux. Sushiman', 'Pizzaiolo', 'Aux. Pizzaiolo', 'Barman', 'Caixa', 'Gerente', 'Faxineira', 'Motoboy', 'Aux. Administrativo', 'Aux. Produção', 'Copeiro(a)', 'Hostess', 'Aux. Eventos'];
-  const MOV = [{ nome: 'calmo', emoji: '😌' }, { nome: 'normal', emoji: '' }, { nome: 'forte', emoji: '🔥' }, { nome: 'sem folga', emoji: '🚫' }];
+  const MOV = [{ nome: 'calmo', ic: '' }, { nome: 'normal', ic: '' }, { nome: 'forte', ic: '' }, { nome: 'sem folga', ic: 'ban' }];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -67,6 +67,8 @@
   const equipeDe = uid => ordenar(S.pessoas.filter(p => p.unidadeId === uid));
   const pessoasVisiveis = () => { const ids = new Set(unidadesVisiveis().map(u => u.id)); return ordenar(S.pessoas.filter(p => ids.has(p.unidadeId))); };
   const primeiro = nome => String(nome).split(' ')[0];
+  const icone = (n, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+  const horasTxt = min => { const h = Math.floor(min / 60), r = Math.round(min % 60); return h.toLocaleString('pt-BR') + 'h' + (r ? ES.pad(r) : ''); };
 
   /* ---------- pedacinhos de tela ---------- */
   function corDe(nome) { let h = 0; for (const ch of String(nome)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 48% 38%)`; }
@@ -82,7 +84,7 @@
   const dataLonga = (y, m, d) => `${ES.DIAS_LONGOS[ES.diaSemana(y, m, d)]}, ${d} de ${ES.MESES[m].toLowerCase()}`;
 
   /* ---------- roteamento ---------- */
-  const ABAS = ['hoje', 'semana', 'mes', 'equipe', 'mais'];
+  const ABAS = ['hoje', 'geral', 'semana', 'mes', 'equipe', 'mais'];
   const abaAtual = () => { const h = location.hash.replace('#', ''); return ABAS.includes(h) ? h : 'hoje'; };
   let diaVer = null; // data vista na aba Hoje (null = hoje)
   let notaAnterior = null;
@@ -97,15 +99,15 @@
       : '';
     const tela = $('#tela');
     const vazio = !S.pessoas.length;
-    if (vazio && (aba === 'hoje' || aba === 'semana' || aba === 'mes')) tela.innerHTML = telaBoasVindas();
-    else tela.innerHTML = faixaExemplo() + { hoje: telaHoje, semana: telaSemana, mes: telaMes, equipe: telaEquipe, mais: telaMais }[aba]();
-    document.title = `${{ hoje: 'Hoje', semana: 'Semana', mes: 'Mês', equipe: 'Equipe', mais: 'Mais' }[aba]} · Escala 5x2 · Gestão A&B`;
+    if (vazio && (aba === 'hoje' || aba === 'geral' || aba === 'semana' || aba === 'mes')) tela.innerHTML = telaBoasVindas();
+    else tela.innerHTML = faixaExemplo() + { hoje: telaHoje, geral: telaGeral, semana: telaSemana, mes: telaMes, equipe: telaEquipe, mais: telaMais }[aba]();
+    document.title = `${{ hoje: 'Hoje', geral: 'Visão geral', semana: 'Semana', mes: 'Mês', equipe: 'Equipe', mais: 'Mais' }[aba]} · Escala 5x2 · Gestão A&B`;
     conferirNota();
   }
   function conferirNota() {
     if (!S.pessoas.length) { notaAnterior = null; return; }
     const n = ES.saude(S.unidades, S.pessoas, S.ano, S.mes).nota;
-    if (notaAnterior != null && notaAnterior < 100 && n === 100) { confete(); toast('🎉 Escala nota 100! Tudo certo.'); }
+    if (notaAnterior != null && notaAnterior < 100 && n === 100) { toast('Nota 100: tudo certo na escala'); }
     notaAnterior = n;
   }
 
@@ -114,14 +116,14 @@
     const sem = ['T', 'T', 'T', 'T', 'T', 'F', 'F'];
     return `
     <section class="hero">
-      <div class="sobretitulo" style="color:#FF8A8E">Grátis · sem cadastro · funciona no celular</div>
-      <h1>Sua escala <em>5x2</em> pronta em minutos.</h1>
+      <div class="sobretitulo">Grátis, sem cadastro e funciona no celular</div>
+      <h1>Sua escala 5x2 pronta em minutos</h1>
       <p>Cadastre a equipe, toque nos dias de folga e o app monta a semana, o mês, a contagem de gente por dia e as fichas para assinar.</p>
       <div class="acoes">
-        <button class="btn btn-verm" data-acao="tour">▶ Fazer o tour (1 min)</button>
-        <button class="btn btn-sec" data-acao="nova-pessoa">＋ Começar minha escala</button>
-        <a class="btn btn-sec" href="#mais">Importar planilha</a>
+        <button class="btn btn-pri" data-acao="tour">Fazer o tour (1 min)</button>
+        <button class="btn btn-sec" data-acao="nova-pessoa">Começar minha escala</button>
       </div>
+      <p class="hero-link">Já tem a escala numa planilha? <a href="#mais">Importe aqui</a></p>
       <div class="semana-anim" aria-hidden="true">${sem.map((e, i) => `<span class="${e === 'F' ? 'f' : ''}" style="animation-delay:${.15 + i * .08}s"><span>${ES.DIAS[i]}<b>${e === 'F' ? 'folga' : 'trabalho'}</b></span></span>`).join('')}</div>
     </section>
     <div class="passos">
@@ -136,8 +138,92 @@
       <img src="assets/img/logo-160.png" alt="Logo Gestão A&B" width="84" height="84">
       <div><h2>Escala organizada. E o custo dos pratos?</h2>
       <p>O <b>Gestão A&amp;B</b> calcula ficha técnica, CMV e margem de cada prato, monta a lista de compras e a cotação com fornecedores.</p>
-      <div class="acoes"><a class="btn btn-verm" href="${SITE_GAB}" target="_blank" rel="noopener">Conhecer o Gestão A&amp;B</a><a class="btn btn-sec" href="${WHATS_GAB}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></div>
+      <div class="acoes"><a class="btn btn-pri" href="${SITE_GAB}" target="_blank" rel="noopener">Conhecer o Gestão A&amp;B</a><a class="btn btn-sec" href="${WHATS_GAB}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></div>
     </aside>`;
+  }
+
+  /* ---------- horas do mês (como o resumo mensal da planilha) ---------- */
+  function resumoHoras(eq, y, m) {
+    const rs = eq.map(p => ({ p, r: ES.resumoMes(p, y, m) }));
+    const soma = k => rs.reduce((s, x) => s + (k === 'A' ? x.r.conta.FE + x.r.conta.AT : k === 'h' ? x.r.horas : k === 'dom' ? x.r.domingosFolga : x.r.conta[k]), 0);
+    return `<div class="resumo-horas"><h3>Horas e dias de ${ES.MESES[m].toLowerCase()}</h3>
+      <div class="tabela-rolagem"><table class="tabela">
+        <thead><tr><th scope="col">Pessoa</th><th scope="col">Dias de trabalho</th><th scope="col">Folgas</th><th scope="col">Domingos de folga</th><th scope="col">Férias e atestado</th><th scope="col">Horas no mês</th></tr></thead>
+        <tbody>${rs.map(({ p, r }) => `<tr><th scope="row"><button class="link-pessoa" data-acao="abrir-pessoa" data-id="${esc(p.id)}">${esc(p.nome)}</button><small>${ES.duracaoCurta(p.jornadaMin)} por dia</small></th><td>${r.conta.T}</td><td>${r.conta.F}</td><td>${r.domingosFolga}</td><td>${r.conta.FE + r.conta.AT || '–'}</td><td>${horasTxt(r.horas)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">Total da unidade</th><td>${soma('T')}</td><td>${soma('F')}</td><td>${soma('dom')}</td><td>${soma('A') || '–'}</td><td>${horasTxt(soma('h'))}</td></tr></tfoot>
+      </table></div><p class="dica-campo">Horas no mês = dias de trabalho × jornada líquida (sem o intervalo). Hora extra e banco de horas não entram.</p></div>`;
+  }
+
+  /* ---------- VISÃO GERAL: todas as unidades de uma vez ---------- */
+  function trocasDoMes(p, y, m) {
+    const pre = `${y}-${ES.pad(m + 1)}-`, ks = Object.keys(p.excecoes || {}).filter(k => k.startsWith(pre)).sort(), faixas = [];
+    ks.forEach(k => {
+      const d = +k.slice(8), e = p.excecoes[k], ult = faixas[faixas.length - 1];
+      if (ult && ult.e === e && ult.ate === d - 1) ult.ate = d; else faixas.push({ e, de: d, ate: d });
+    });
+    return faixas;
+  }
+  function telaGeral() {
+    const dIso = diaVer || hojeIso();
+    const { y, m, d } = ES.deIso(dIso), n = ES.diasNoMes(y, m), w = ES.diaSemana(y, m, d);
+    const us = unidadesVisiveis();
+    const linhas = us.map(u => {
+      const eq = equipeDe(u.id), est = eq.map(p => ES.estadoDia(p, y, m, d)), rs = eq.map(p => ES.resumoMes(p, y, m));
+      return { u, eq: eq.length, aberto: u.aberto[w], T: est.filter(e => e === 'T').length, F: est.filter(e => e === 'F').length, A: est.filter(e => e === 'FE' || e === 'AT').length,
+        trocas: eq.reduce((s, p) => s + trocasDoMes(p, y, m).length, 0), dias: rs.reduce((s, r) => s + r.conta.T, 0), horas: rs.reduce((s, r) => s + r.horas, 0) };
+    });
+    const tot = k => linhas.reduce((s, l) => s + l[k], 0);
+    const linhaHtml = (nome, l, total) => `<tr${total ? ' class="total"' : ''}><th scope="row">${nome}</th><td>${l.eq}</td><td>${l.aberto === false ? '<span class="muted">fechado</span>' : l.T}</td><td class="${l.F ? 'tem-folga' : ''}">${l.F}</td><td>${l.A || '–'}</td><td>${l.trocas || '–'}</td><td>${l.dias}</td><td>${horasTxt(l.horas)}</td></tr>`;
+    /* efetivo do mês por função: cada célula é quanta gente daquela função trabalha no dia */
+    const cab = Array.from({ length: n }, (_, i) => { const dw = ES.diaSemana(y, m, i + 1); return `<th class="${dw >= 5 ? 'fds' : ''}${i + 1 === d ? ' dia-c' : ''}">${i + 1}<small>${ES.DIAS[dw][0]}</small></th>`; }).join('');
+    const efetivo = us.map(u => {
+      const eq = equipeDe(u.id); if (!eq.length) return '';
+      const grupos = []; eq.forEach(p => { const c = ES.categoria(p.funcao); let g = grupos.find(g => g.c === c); if (!g) grupos.push(g = { c, gente: [] }); g.gente.push(p); });
+      const fila = (nome, gente, cls) => {
+        const v = Array.from({ length: n }, (_, i) => gente.filter(p => ES.estadoDia(p, y, m, i + 1) === 'T').length);
+        const abertos = v.filter((_, i) => u.aberto[ES.diaSemana(y, m, i + 1)]);
+        const max = Math.max(1, ...v), media = abertos.length ? abertos.reduce((a, b) => a + b, 0) / abertos.length : 0;
+        return `<tr class="${cls || ''}"><th scope="row">${nome}<small>${gente.length} pessoa${gente.length > 1 ? 's' : ''}</small></th>${v.map((x, i) => { const ab = u.aberto[ES.diaSemana(y, m, i + 1)]; return !ab ? '<td class="ef fechado">·</td>' : `<td class="ef${x === 0 ? ' zero' : ''}${x / max > .5 ? ' escuro' : ''}${i + 1 === d ? ' dia-c' : ''}" style="--a:${(x / max).toFixed(2)}">${x}</td>`; }).join('')}<td class="media">${media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td></tr>`;
+      };
+      return `${us.length > 1 ? `<tr class="ef-unidade"><th colspan="${n + 2}">${esc(u.nome)}</th></tr>` : ''}${grupos.map(g => fila(esc(g.c.nome), g.gente)).join('')}${fila('Na casa', eq, 'ef-total')}`;
+    }).join('');
+    const trocas = us.flatMap(u => equipeDe(u.id).flatMap(p => trocasDoMes(p, y, m).map(f => ({ u, p, f }))));
+    const rotTroca = e => ({ T: 'Trabalha na folga (troca)', F: 'Folga trocada', FE: 'Férias', AT: 'Atestado ou falta' }[e]);
+    const periodo = f => f.de === f.ate ? `${ES.pad(f.de)}/${ES.pad(m + 1)}` : `${ES.pad(f.de)} a ${ES.pad(f.ate)}/${ES.pad(m + 1)}`;
+    const todos = us.flatMap(u => equipeDe(u.id));
+    const contaNome = {}; todos.forEach(p => { const k = p.nome.trim().toLowerCase(); contaNome[k] = (contaNome[k] || 0) + 1; });
+    const repetidos = Object.values(contaNome).filter(c => c > 1).length, fora = todos.filter(p => (p.folgas || []).length !== 2).length;
+    const sau = ES.saude(us, todos, y, m);
+    const conf = [[fora, 'pessoa', 'pessoas', 'sem 2 folgas por semana'], [repetidos, 'nome repetido', 'nomes repetidos', 'na equipe'], [sau.itens.length, 'ponto', 'pontos', 'para ajustar na nota da escala']];
+    return `
+    <div class="cab"><div><div class="sobretitulo">${ES.DIAS_LONGOS[w]}, ${ES.pad(d)}/${ES.pad(m + 1)}/${y}</div><h1>Visão geral</h1>
+      <p class="sub">Todas as unidades no mesmo lugar: o dia consultado e o mês de ${ES.MESES[m].toLowerCase()}.</p></div>
+      <div class="dia-nav">
+        <button class="btn-icone" data-acao="dia" data-delta="-1" aria-label="Dia anterior">${icone('chevron-left')}</button>
+        ${diaVer ? '<button class="btn btn-peq" data-acao="dia" data-delta="0">Voltar para hoje</button>' : ''}
+        <button class="btn-icone" data-acao="dia" data-delta="1" aria-label="Próximo dia">${icone('chevron-right')}</button>
+      </div></div>
+    <section class="card geral-unidades"><div class="card-cab"><h2>Unidades</h2><span class="muted pequeno">dia ${ES.pad(d)}/${ES.pad(m + 1)} e mês de ${ES.MESES[m].toLowerCase()}</span></div>
+      <div class="tabela-rolagem"><table class="tabela">
+        <thead><tr><th scope="col">Unidade</th><th scope="col">Equipe</th><th scope="col">Trabalhando no dia</th><th scope="col">De folga no dia</th><th scope="col">Férias e atestado no dia</th><th scope="col">Trocas no mês</th><th scope="col">Dias de trabalho no mês</th><th scope="col">Horas no mês</th></tr></thead>
+        <tbody>${linhas.map(l => linhaHtml(esc(l.u.nome), l)).join('')}</tbody>
+        ${linhas.length > 1 ? `<tfoot>${linhaHtml('Total', { eq: tot('eq'), aberto: true, T: tot('T'), F: tot('F'), A: tot('A'), trocas: tot('trocas'), dias: tot('dias'), horas: tot('horas') }, true)}</tfoot>` : ''}
+      </table></div></section>
+    <div class="grade-2 geral-baixo">
+      <section class="card"><div class="card-cab"><h2>Trocas, férias e atestados</h2><span class="muted pequeno">${ES.MESES[m]} ${y}</span></div>
+        ${trocas.length ? `<div class="tabela-rolagem"><table class="tabela tabela-esq"><thead><tr><th scope="col">Pessoa</th>${us.length > 1 ? '<th scope="col">Unidade</th>' : ''}<th scope="col">Quando</th><th scope="col">O que muda</th></tr></thead>
+          <tbody>${trocas.map(({ u, p, f }) => `<tr><th scope="row"><button class="link-pessoa" data-acao="abrir-pessoa" data-id="${esc(p.id)}">${esc(p.nome)}</button></th>${us.length > 1 ? `<td>${esc(u.nome)}</td>` : ''}<td>${periodo(f)}</td><td><span class="estado e-${f.e}">${rotTroca(f.e)}</span></td></tr>`).join('')}</tbody></table></div>`
+          : `<p class="muted">Nenhuma troca, férias ou atestado em ${ES.MESES[m].toLowerCase()}. Para lançar, toque no dia da pessoa na aba <a href="#mes">Mês</a>.</p>`}
+      </section>
+      <section class="card"><div class="card-cab"><h2>Conferência</h2></div>
+        <ul class="conferencia">${conf.map(([q, um, varios, txt]) => `<li class="${q ? 'tem' : 'ok'}">${icone(q ? 'triangle' : 'check-circle')}<span><b class="num">${q}</b> ${q === 1 ? um : varios} ${txt}</span></li>`).join('')}</ul>
+        ${sau.itens.length ? '<button class="btn btn-peq" data-acao="ver-nota">Ver os pontos da nota</button>' : ''}
+      </section>
+    </div>
+    <section class="card"><div class="card-cab"><h2>Gente trabalhando por função, dia a dia</h2><span class="muted pequeno">${ES.MESES[m]} ${y} · média por dia aberto</span></div>
+      ${efetivo ? `<div class="tabela-rolagem"><table class="tabela-efetivo"><thead><tr><th scope="col">Função</th>${cab}<th scope="col" class="media">Média</th></tr></thead><tbody>${efetivo}</tbody></table></div>
+      <div class="legenda"><span><i class="lg-ef"></i>mais escuro = mais gente</span><span><i class="lg-zero"></i>dia aberto sem ninguém da função</span><span><i class="lg-fechado"></i>· unidade fechada</span></div>` : '<p class="muted">Cadastre a equipe para ver o efetivo do mês.</p>'}
+    </section>`;
   }
 
   /* ---------- HOJE ---------- */
@@ -158,18 +244,18 @@
     <div class="cab">
       <div><div class="sobretitulo">${ehHoje ? 'Hoje · ' : ''}${esc(dataLonga(y, m, d))}</div><h1>${ehHoje ? 'Quem está na casa hoje' : 'Quem trabalha neste dia'}</h1></div>
       <div class="dia-nav">
-        <button class="btn-icone" data-acao="dia" data-delta="-1" aria-label="Dia anterior">‹</button>
+        <button class="btn-icone" data-acao="dia" data-delta="-1" aria-label="Dia anterior">${icone('chevron-left')}</button>
         ${ehHoje ? '' : '<button class="btn btn-peq" data-acao="dia" data-delta="0">Voltar para hoje</button>'}
-        <button class="btn-icone" data-acao="dia" data-delta="1" aria-label="Próximo dia">›</button>
+        <button class="btn-icone" data-acao="dia" data-delta="1" aria-label="Próximo dia">${icone('chevron-right')}</button>
       </div>
     </div>
-    ${fer ? `<div class="feriado-faixa">★ ${esc(fer.nome)} (${fer.tipo === 'feriado' ? 'feriado nacional' : 'ponto facultativo'}). Confira na convenção coletiva como fica o trabalho neste dia.</div>` : ''}
-    ${fechadas.length ? `<div class="feriado-faixa" style="background:var(--azul-50);color:var(--tinta-2)">🔒 Fechado neste dia: ${fechadas.map(u => esc(u.nome)).join(', ')}.</div>` : ''}
+    ${fer ? `<div class="feriado-faixa">${icone('calendar')}<span>${esc(fer.nome)} (${fer.tipo === 'feriado' ? 'feriado nacional' : 'ponto facultativo'}). Confira na convenção coletiva como fica o trabalho neste dia.</span></div>` : ''}
+    ${fechadas.length ? `<div class="feriado-faixa neutra">${icone('lock')}<span>Fechado neste dia: ${fechadas.map(u => esc(u.nome)).join(', ')}</span></div>` : ''}
     <div class="kpis">
       <div class="kpi destaque"><div class="rot">Na casa</div><div class="val">${na.length}</div><div class="det">de ${gente.length} pessoa${gente.length === 1 ? '' : 's'}</div></div>
       <div class="kpi folga"><div class="rot">De folga</div><div class="val">${folga.length}</div><div class="det">${fora.length ? `+ ${fora.length} em férias/atestado` : 'folga semanal'}</div></div>
       <div class="kpi"><div class="rot">Horas de trabalho</div><div class="val">${Math.round(horas / 60)}h</div><div class="det">somando a equipe no dia</div></div>
-      <button class="kpi kpi-nota" data-acao="ver-nota">${anel(sau.nota)}<span><span class="rot">Nota da escala</span><span class="det" style="display:block">${sau.itens.length ? `${sau.itens.length} ponto${sau.itens.length > 1 ? 's' : ''} para ajustar ›` : 'Tudo certo ✓'}</span></span></button>
+      <button class="kpi kpi-nota" data-acao="ver-nota">${anel(sau.nota)}<span><span class="rot">Nota da escala</span><span class="det" style="display:block">${sau.itens.length ? `${sau.itens.length} ponto${sau.itens.length > 1 ? 's' : ''} para ajustar` : 'Tudo certo'}</span></span></button>
     </div>
     <div class="grade-2">
       <div>
@@ -188,7 +274,7 @@
   }
   function linhaTempo(na, ehHoje) {
     const ts = na.map(p => ({ p, t: ES.turno(p) })).filter(x => x.t);
-    if (!ts.length) return '<div class="vazio"><div class="grande">🌙</div>Ninguém trabalhando neste dia.</div>';
+    if (!ts.length) return '<div class="vazio">' + icone('moon', 'grande') + '<p>Ninguém trabalhando neste dia</p></div>';
     const ini = Math.floor(Math.min(...ts.map(x => x.t.ini)) / 60) * 60;
     const fim = Math.ceil(Math.max(...ts.map(x => x.t.fim)) / 60) * 60;
     const horas = Math.max(1, (fim - ini) / 60);
@@ -206,9 +292,9 @@
     let i = 0;
     return `<div class="linha-tempo" style="--horas:${horas}">
       <div class="lt-eixo" style="grid-template-columns:repeat(${Math.ceil(horas / passo)},1fr)">${marcas.join('')}</div>
-      <div class="lt-corpo">${agoraHtml}${grupos.map(g => `<div class="lt-grupo"><div class="lt-grupo-nome">${g.c.emoji} ${esc(g.c.nome)}</div>${g.itens.map(x => `
+      <div class="lt-corpo">${agoraHtml}${grupos.map(g => `<div class="lt-grupo"><div class="lt-grupo-nome">${esc(g.c.nome)}</div>${g.itens.map(x => `
         <div class="lt-linha"><div class="lt-nome" title="${esc(x.p.nome)}">${esc(x.p.nome)}</div>
-        <div class="lt-trilho"><button class="lt-barra" data-acao="abrir-pessoa" data-id="${esc(x.p.id)}" style="--cor:${g.c.cor};left:${(x.t.ini - ini) / (fim - ini) * 100}%;width:${(x.t.fim - x.t.ini) / (fim - ini) * 100}%;animation-delay:${(i++) * .04}s" title="${esc(x.p.nome)}: ${esc(ES.horarioTxt(x.p))}">${esc(x.p.entrada)}–${esc(ES.saida(x.p))}</button></div></div>`).join('')}</div>`).join('')}</div>
+        <div class="lt-trilho"><button class="lt-barra" data-acao="abrir-pessoa" data-id="${esc(x.p.id)}" style="left:${(x.t.ini - ini) / (fim - ini) * 100}%;width:${(x.t.fim - x.t.ini) / (fim - ini) * 100}%" title="${esc(x.p.nome)}: ${esc(ES.horarioTxt(x.p))}">${esc(x.p.entrada)}–${esc(ES.saida(x.p))}</button></div></div>`).join('')}</div>`).join('')}</div>
     </div>`;
   }
   function graficoGente(na) {
@@ -221,7 +307,7 @@
     const picos = slots.filter(x => x.n === max);
     return `<div class="grafico-gente" role="img" aria-label="Pico de ${max} pessoas">${slots.map(x => `<span class="${x.n === max ? 'pico' : ''}" style="height:${x.n / max * 100}%" title="${ES.relogio(x.s)}: ${x.n} pessoa${x.n === 1 ? '' : 's'}"></span>`).join('')}</div>
       <div class="grafico-eixo"><span>${ES.relogio(ini)}</span><span>${ES.relogio((ini + fim) / 2)}</span><span>${ES.relogio(fim)}</span></div>
-      <p class="pequeno" style="margin-top:10px">🔺 Pico de <b>${max} pessoa${max === 1 ? '' : 's'}</b> das ${ES.relogio(picos[0].s)} às ${ES.relogio(picos[picos.length - 1].s + 30)}. O intervalo de cada um não aparece aqui.</p>`;
+      <p class="pequeno" style="margin-top:10px">Pico de <b>${max} pessoa${max === 1 ? '' : 's'}</b> das ${ES.relogio(picos[0].s)} às ${ES.relogio(picos[picos.length - 1].s + 30)}. O intervalo de cada um não aparece aqui.</p>`;
   }
   function proximasFolgas(gente, y, m, d) {
     const base = new Date(y, m, d + 1);
@@ -231,9 +317,9 @@
       ${amanha.length ? `<div class="chips">${amanha.map(p => `<button class="chip folga" data-acao="abrir-pessoa" data-id="${esc(p.id)}">${av(p)}${esc(p.nome)}</button>`).join('')}</div>` : '<p class="muted">Todo mundo trabalha amanhã.</p>'}</section>`;
   }
   function listaNota(sau, limite) {
-    if (!sau.itens.length) return '<div class="tudo-certo"><span style="font-size:26px">✅</span><span>Tudo certo: 2 folgas por pessoa, intervalos, horas e cobertura conferidos.</span></div>';
+    if (!sau.itens.length) return '<div class="tudo-certo">' + icone('check-circle') + '<span>Tudo certo: 2 folgas por pessoa, intervalos, horas e cobertura conferidos.</span></div>';
     const itens = limite ? sau.itens.slice(0, limite) : sau.itens;
-    const ic = { erro: '⛔', aviso: '⚠️', dica: '💡' };
+    const ic = { erro: icone('octagon'), aviso: icone('triangle'), dica: icone('bulb') };
     return `<ul class="lista-nota">${itens.map(i => `<li class="${i.nivel}"><span aria-hidden="true">${ic[i.nivel]}</span><span>${esc(i.texto)}</span>${i.pessoaId ? `<button class="btn btn-peq" data-acao="abrir-pessoa" data-id="${esc(i.pessoaId)}">Ajustar</button>` : i.unidadeId ? `<button class="btn btn-peq" data-acao="ir-semana" data-id="${esc(i.unidadeId)}">Ver semana</button>` : ''}</li>`).join('')}</ul>
       ${limite && sau.itens.length > limite ? `<button class="btn btn-peq" style="margin-top:10px" data-acao="ver-nota">Ver os ${sau.itens.length} pontos</button>` : ''}`;
   }
@@ -247,7 +333,7 @@
     const us = unidadesVisiveis().filter(u => equipeDe(u.id).length);
     return `
     <div class="cab"><div><div class="sobretitulo">Padrão da semana</div><h1>Folgas da semana</h1><p class="sub">Toque num dia para dar ou tirar folga. Embaixo aparece quanta gente fica em cada dia.</p></div>
-      <div class="acoes"><button class="btn" data-acao="nova-pessoa">＋ Pessoa</button></div></div>
+      <div class="acoes"><button class="btn" data-acao="nova-pessoa">${icone('plus')}Pessoa</button></div></div>
     ${us.length ? us.map(cardSemana).join('') : '<div class="card vazio">Nenhuma pessoa nesta unidade ainda. <a href="#equipe">Cadastrar equipe</a></div>'}`;
   }
   function cardSemana(u) {
@@ -258,9 +344,9 @@
     const grupos = [];
     eq.forEach(p => { const c = ES.categoria(p.funcao); let g = grupos.find(g => g.c === c); if (!g) grupos.push(g = { c, gente: [] }); g.gente.push(p); });
     const movBtn = d => {
-      if (!u.aberto[d]) return `<button class="mov fechado" data-acao="mov" data-u="${esc(u.id)}" data-d="${d}" title="Toque para mudar">🔒 fechado</button>`;
+      if (!u.aberto[d]) return `<button class="mov fechado" data-acao="mov" data-u="${esc(u.id)}" data-d="${d}" title="Toque para mudar">${icone('lock')}fechado</button>`;
       const mv = MOV[u.movimento[d]];
-      return `<button class="mov m${u.movimento[d]}" data-acao="mov" data-u="${esc(u.id)}" data-d="${d}" title="Movimento do dia: toque para mudar">${mv.emoji} ${mv.nome}</button>`;
+      return `<button class="mov m${u.movimento[d]}" data-acao="mov" data-u="${esc(u.id)}" data-d="${d}" title="Movimento do dia: toque para mudar">${mv.ic ? icone(mv.ic) : ''}${mv.nome}</button>`;
     };
     const corCob = (n, d) => {
       if (!u.aberto[d]) return `--c:#E5E7EB;--ct:#6B7280`;
@@ -269,17 +355,17 @@
     };
     return `<section class="card">
       <div class="card-cab"><div><h2>${esc(u.nome)}</h2><span class="muted pequeno">${eq.length} pessoa${eq.length === 1 ? '' : 's'} · toque no movimento do dia para mudar (normal, forte, sem folga, calmo, fechado)</span></div>
-        <div class="acoes"><button class="btn btn-pri" data-acao="distribuir" data-u="${esc(u.id)}">✨ Distribuir folgas</button><button class="btn" data-acao="editar-unidade" data-id="${esc(u.id)}">Editar unidade</button></div></div>
+        <div class="acoes"><button class="btn btn-pri" data-acao="distribuir" data-u="${esc(u.id)}">Distribuir folgas</button><button class="btn" data-acao="editar-unidade" data-id="${esc(u.id)}">Editar unidade</button></div></div>
       <div class="tabela-rolagem"><table class="grade-semana">
         <thead><tr><th class="col-nome" scope="col">Equipe</th>${ES.DIAS.map((n, d) => `<th scope="col">${n}${movBtn(d)}</th>`).join('')}</tr></thead>
-        <tbody>${grupos.map(g => `<tr class="grupo-cab"><td colspan="8">${g.c.emoji} ${esc(g.c.nome)}</td></tr>${g.gente.map(p => {
+        <tbody>${grupos.map(g => `<tr class="grupo-cab"><td colspan="8">${esc(g.c.nome)}</td></tr>${g.gente.map(p => {
           const nf = p.folgas.length;
           return `<tr><td class="pessoa"><button class="pessoa-mini" data-acao="abrir-pessoa" data-id="${esc(p.id)}">${av(p)}<span><strong>${esc(p.nome)}</strong><small>${esc(ES.horarioTxt(p))} <span class="badge ${nf === 2 ? '' : 'mal'}">${nf} folga${nf === 1 ? '' : 's'}</span></small></span></button></td>
           ${[0, 1, 2, 3, 4, 5, 6].map(d => { const f = p.folgas.includes(d); return `<td><button class="cel ${f ? 'f' : 't'}${!u.aberto[d] ? ' fechado' : ''}" data-acao="folga" data-p="${esc(p.id)}" data-d="${d}" aria-pressed="${f}" aria-label="${esc(primeiro(p.nome))}, ${ES.DIAS_LONGOS[d]}: ${f ? 'folga' : 'trabalho'}">${f ? 'FOLGA' : 'T'}</button></td>`; }).join('')}</tr>`;
         }).join('')}`).join('')}</tbody>
         <tfoot>
           <tr class="cobertura"><th class="col-nome" scope="row">Na casa</th>${cob.map((n, d) => `<td><div class="cob" style="${corCob(n, d)}">${u.aberto[d] ? n : '–'}<small>${u.aberto[d] ? (n === 1 ? 'pessoa' : 'pessoas') : 'fechado'}</small></div></td>`).join('')}</tr>
-          ${grupos.length > 1 ? grupos.filter(g => !g.c.semCobertura).map(g => { const c = ES.coberturaSemana(g.gente); return `<tr><th class="col-nome pequeno" scope="row" style="font-weight:600">${g.c.emoji} ${esc(g.c.nome)}</th>${c.map((n, d) => `<td style="text-align:center;font-weight:800;font-size:13px;color:${u.aberto[d] && n === 0 ? 'var(--ruim)' : 'var(--tinta-2)'}">${u.aberto[d] ? n : '·'}</td>`).join('')}</tr>`; }).join('') : ''}
+          ${grupos.length > 1 ? grupos.filter(g => !g.c.semCobertura).map(g => { const c = ES.coberturaSemana(g.gente); return `<tr><th class="col-nome pequeno" scope="row" style="font-weight:500">${esc(g.c.nome)}</th>${c.map((n, d) => `<td style="text-align:center;font-weight:600;font-size:13px;color:${u.aberto[d] && n === 0 ? 'var(--ruim)' : 'var(--tinta-2)'}">${u.aberto[d] ? n : '·'}</td>`).join('')}</tr>`; }).join('') : ''}
         </tfoot>
       </table></div>
       <div class="legenda"><span><i style="background:var(--azul-50);box-shadow:inset 0 0 0 1px var(--azul-100)"></i>T = trabalho</span><span><i style="background:var(--verm)"></i>Folga</span><span><i style="background:var(--ruim-bg)"></i>Dia aberto sem ninguém</span></div>
@@ -290,7 +376,7 @@
     const eq = equipeDe(uid);
     const faltando = eq.filter(p => p.folgas.length !== 2).length;
     abrirModal(`Distribuir folgas · ${u.nome}`, `
-      <p class="muted">O app dá 2 folgas para cada pessoa, primeiro nos dias em que a casa fecha, depois nos dias calmos, e espalha as folgas de cada função para não deixar um dia sem ninguém. Os dias fortes ficam com mais gente e nos dias 🚫 sem folga ninguém folga.</p>
+      <p class="muted">O app dá 2 folgas para cada pessoa, primeiro nos dias em que a casa fecha, depois nos dias calmos, e espalha as folgas de cada função para não deixar um dia sem ninguém. Os dias fortes ficam com mais gente e nos dias sem folga ninguém folga.</p>
       <div class="form" style="margin-top:14px">
         <fieldset class="campo"><legend>Quem recebe folgas novas</legend>
           <label><input type="radio" name="d-quem" value="todos" checked> Toda a equipe da unidade (${eq.length})</label>
@@ -327,9 +413,9 @@
     const cab = Array.from({ length: n }, (_, i) => { const d = i + 1, k = ES.iso(y, m, d), w = ES.diaSemana(y, m, d); return `<th class="${w === 6 ? 'fds' : ''} ${fer[k] ? 'feriado' : ''}" ${fer[k] ? `title="${esc(fer[k].nome)}"` : ''}>${d}${fer[k] ? '★' : ''}<small>${ES.DIAS[w][0]}</small></th>`; }).join('');
     return `
     <div class="cab"><div><div class="sobretitulo">Escala do mês</div>
-      <div class="mes-nav"><button class="btn-icone" data-acao="mes" data-delta="-1" aria-label="Mês anterior">‹</button><strong>${ES.MESES[m]} ${y}</strong><button class="btn-icone" data-acao="mes" data-delta="1" aria-label="Próximo mês">›</button></div></div>
-      <div class="acoes"><button class="btn btn-pri" data-acao="imprimir-fichas">🖨️ Fichas individuais</button><button class="btn" data-acao="imprimir-quadro">🖨️ Quadro do mês</button></div></div>
-    ${ferMes.length ? `<div class="feriado-faixa">★ Feriados nacionais em ${ES.MESES[m].toLowerCase()}: ${ferMes.map(([k, f]) => `${k.slice(8)}/${k.slice(5, 7)} ${esc(f.nome)}${f.tipo === 'facultativo' ? ' (facultativo)' : ''}`).join(' · ')}. Feriados do estado e da cidade não entram.</div>` : ''}
+      <div class="mes-nav"><button class="btn-icone" data-acao="mes" data-delta="-1" aria-label="Mês anterior">${icone('chevron-left')}</button><strong>${ES.MESES[m]} ${y}</strong><button class="btn-icone" data-acao="mes" data-delta="1" aria-label="Próximo mês">${icone('chevron-right')}</button></div></div>
+      <div class="acoes"><button class="btn btn-pri" data-acao="imprimir-fichas">${icone('printer')}Fichas individuais</button><button class="btn" data-acao="imprimir-quadro">${icone('printer')}Quadro do mês</button></div></div>
+    ${ferMes.length ? `<div class="feriado-faixa">${icone('calendar')}<span>Feriados nacionais em ${ES.MESES[m].toLowerCase()}: ${ferMes.map(([k, f]) => `${k.slice(8)}/${k.slice(5, 7)} ${esc(f.nome)}${f.tipo === 'facultativo' ? ' (facultativo)' : ''}`).join(' · ')}. Feriados do estado e da cidade não entram.</span></div>` : ''}
     ${us.length ? us.map(u => {
       const eq = equipeDe(u.id);
       const tot = Array.from({ length: n }, (_, i) => eq.filter(p => ES.estadoDia(p, y, m, i + 1) === 'T').length);
@@ -340,6 +426,7 @@
           return `<td><button class="dm ${e}${p.excecoes[k] ? ' mudou' : ''}${k === hIso ? ' hoje' : ''}" data-acao="menu-dia" data-p="${esc(p.id)}" data-k="${k}" aria-label="${esc(primeiro(p.nome))}, ${d}/${m + 1}: ${rotuloEstado(e)}">${ES.ESTADOS[e].curto}</button></td>`;
         }).join('')}</tr>`).join('')}</tbody>
         <tfoot><tr><td class="col-nome">Na casa</td>${tot.map(t => `<td>${t}</td>`).join('')}</tr></tfoot></table></div>
+        ${resumoHoras(eq, y, m)}
         <div class="legenda"><span><i style="background:var(--azul-50)"></i>T trabalho</span><span><i style="background:var(--verm)"></i>F folga</span><span><i style="background:var(--ferias-bg)"></i>FÉR férias</span><span><i style="background:var(--atestado-bg)"></i>AT atestado/falta</span><span><i style="box-shadow:inset 0 0 0 2px var(--tinta)"></i>mudado à mão</span></div>
       </section>`;
     }).join('') : '<div class="card vazio">Nenhuma pessoa nesta unidade ainda. <a href="#equipe">Cadastrar equipe</a></div>'}`;
@@ -350,26 +437,26 @@
   function telaEquipe() {
     return `
     <div class="cab"><div><div class="sobretitulo">Cadastro</div><h1>Equipe</h1><p class="sub">${S.pessoas.length} pessoa${S.pessoas.length === 1 ? '' : 's'} em ${S.unidades.length} unidade${S.unidades.length === 1 ? '' : 's'}</p></div>
-      <div class="acoes"><button class="btn btn-verm" data-acao="nova-pessoa">＋ Pessoa</button><button class="btn" data-acao="varias">＋ Várias de uma vez</button><button class="btn" data-acao="nova-unidade">＋ Unidade</button></div></div>
-    ${S.pessoas.length > 6 ? `<input class="busca" type="search" id="busca" placeholder="🔎 Buscar por nome ou função" value="${esc(busca)}" aria-label="Buscar na equipe">` : ''}
+      <div class="acoes"><button class="btn btn-pri" data-acao="nova-pessoa">${icone('plus')}Pessoa</button><button class="btn" data-acao="varias">${icone('plus')}Várias de uma vez</button><button class="btn" data-acao="nova-unidade">${icone('plus')}Unidade</button></div></div>
+    ${S.pessoas.length > 6 ? `<input class="busca" type="search" id="busca" placeholder="Buscar por nome ou função" value="${esc(busca)}" aria-label="Buscar na equipe">` : ''}
     <div id="lista-equipe">${listaEquipe()}</div>`;
   }
   function listaEquipe() {
     const b = ES.norm(busca);
     const us = unidadesVisiveis();
-    if (!S.unidades.length) return `<div class="card vazio" style="margin-top:16px"><div class="grande">🏪</div><p>Comece pela unidade (o restaurante) e depois a equipe.</p><div class="acoes" style="justify-content:center;margin-top:12px"><button class="btn btn-verm" data-acao="nova-pessoa">＋ Primeira pessoa</button><button class="btn" data-acao="exemplo">Ver exemplo</button></div></div>`;
+    if (!S.unidades.length) return `<div class="card vazio" style="margin-top:16px">${icone('store', 'grande')}<p>Comece pela unidade (o restaurante) e depois a equipe.</p><div class="acoes" style="justify-content:center;margin-top:12px"><button class="btn btn-pri" data-acao="nova-pessoa">${icone('plus')}Primeira pessoa</button><button class="btn" data-acao="exemplo">Ver exemplo</button></div></div>`;
     return us.map(u => {
       const eq = equipeDe(u.id).filter(p => !b || ES.norm(p.nome + ' ' + p.funcao).includes(b));
       return `<section class="unidade-bloco"><div class="unidade-cab"><h2>${esc(u.nome)}</h2>
         <span class="dias-abertos" aria-label="Dias abertos">${ES.DIAS.map((n, d) => `<i class="${u.aberto[d] ? '' : 'fechado'}" title="${ES.DIAS_LONGOS[d]}: ${u.aberto[d] ? 'aberto' : 'fechado'}">${n[0]}</i>`).join('')}</span>
         <button class="btn btn-peq" data-acao="editar-unidade" data-id="${esc(u.id)}">Editar</button></div>
-        <div class="cards-pessoas">${eq.map(cartaoPessoa).join('')}${b ? '' : `<button class="cartao add-card" data-acao="nova-pessoa" data-u="${esc(u.id)}">＋ Adicionar em ${esc(u.nome)}</button>`}</div></section>`;
+        <div class="cards-pessoas">${eq.map(cartaoPessoa).join('')}${b ? '' : `<button class="cartao add-card" data-acao="nova-pessoa" data-u="${esc(u.id)}">${icone('plus')}Adicionar em ${esc(u.nome)}</button>`}</div></section>`;
     }).join('') || '<p class="vazio">Nada encontrado.</p>';
   }
   function cartaoPessoa(p) {
     const c = ES.categoria(p.funcao);
     return `<button class="cartao" style="--cor:${c.cor}" data-acao="abrir-pessoa" data-id="${esc(p.id)}">
-      <span class="cartao-topo">${av(p, true)}<span><strong>${esc(p.nome)}</strong><small>${c.emoji} ${esc(p.funcao)}</small></span></span>
+      <span class="cartao-topo">${av(p, true)}<span><strong>${esc(p.nome)}</strong><small>${esc(p.funcao)}</small></span></span>
       <span class="hora">${esc(p.entrada || '--:--')} – ${esc(ES.saida(p))} <small>· ${ES.duracaoCurta(p.jornadaMin)}/dia</small></span>
       ${semanaMini(p)}
     </button>`;
@@ -385,20 +472,20 @@
         <label class="campo"><span>Responsável / RH</span><input id="cfg-resp" value="${esc(S.responsavel)}" maxlength="80" placeholder="Nome de quem assina pela empresa"></label></div></section>
       <section class="card"><h2>Importar planilha</h2>
         <p class="muted pequeno" style="margin:4px 0 12px">Aceita a planilha de escala 5x2 com uma aba por unidade (colunas Nome, Função, Entrada 5x2, Saída 5x2, Intervalo 5x2 e Seg a Dom com T ou FOLGA) ou uma planilha simples com Nome, Função, Entrada, Saída, Intervalo e Folgas. A planilha é lida aqui no aparelho e não é enviada para lugar nenhum.</p>
-        <div class="acoes"><label class="btn btn-pri arquivo">📥 Escolher planilha (.xlsx ou .csv)<input type="file" id="imp-arquivo" accept=".xlsx,.csv"></label></div>
+        <div class="acoes"><label class="btn btn-pri arquivo">${icone('upload')}Escolher planilha (.xlsx ou .csv)<input type="file" id="imp-arquivo" accept=".xlsx,.csv"></label></div>
         <label class="pequeno" style="display:block;margin-top:10px"><input type="checkbox" id="imp-substituir"> Apagar a equipe atual antes de importar</label>
         <div id="imp-res" class="pequeno" style="margin-top:10px"></div></section>
       <section class="card"><h2>Cópia de segurança</h2><p class="muted pequeno" style="margin:4px 0 12px">Os dados ficam só neste navegador. Baixe uma cópia para guardar ou passar para outro celular ou computador.</p>
         <div class="acoes"><button class="btn" data-acao="backup">⬇️ Baixar cópia</button><label class="btn arquivo">⬆️ Restaurar cópia<input type="file" id="restaurar" accept=".json,application/json"></label></div></section>
       <section class="card"><h2>Tour e exemplo</h2><p class="muted pequeno" style="margin:4px 0 12px">O tour mostra o app com um restaurante de exemplo. Se você já tem uma escala, ela fica guardada e volta quando você apagar o exemplo.</p>
-        <div class="acoes"><button class="btn btn-pri" data-acao="tour">▶ Ver o tour</button><button class="btn" data-acao="exemplo">Carregar exemplo</button><button class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div></section>
+        <div class="acoes"><button class="btn btn-pri" data-acao="tour">Ver o tour</button><button class="btn" data-acao="exemplo">Carregar exemplo</button><button class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div></section>
     </div>
     <section class="card faq" style="margin-top:16px"><h2>Como funciona a escala 5x2</h2>
       <details open><summary>O que é a 5x2?</summary><p>A pessoa trabalha 5 dias e folga 2 em toda semana. As folgas podem ser seguidas (sábado e domingo) ou separadas (segunda e quinta), e são as mesmas toda semana.</p></details>
       <details><summary>De onde vem o 8h24?</summary><p>42 horas por semana ÷ 5 dias = 8h24 por dia. Somando 1 hora de intervalo, a pessoa fica 9h24 no restaurante: entra 14:00 e sai 23:24. Com 44h (o limite da lei) são 8h48 por dia; com 40h, 8h.</p></details>
       <details><summary>Intervalo e descanso entre turnos</summary><p>Quem trabalha mais de 6 horas por dia tem direito a pelo menos 1 hora e no máximo 2 horas de intervalo (CLT, art. 71), salvo acordo ou convenção. Entre o fim de um turno e o começo do outro precisa haver pelo menos 11 horas de descanso (art. 66). O app avisa quando a escala não cumpre isso.</p></details>
       <details><summary>E o domingo?</summary><p>A folga semanal deve cair no domingo de tempos em tempos. De quanto em quanto tempo depende da atividade e da convenção coletiva do sindicato da sua cidade. O app avisa quem não tem nenhum domingo de folga no mês para você conferir.</p></details>
-      <details><summary>Dá para ninguém folgar no fim de semana?</summary><p>Sim. Na aba Semana, toque no movimento do sábado e do domingo até aparecer 🚫 sem folga. O botão "Distribuir folgas" passa a dar as 2 folgas só de segunda a sexta, e a nota avisa se alguém ficar de folga num desses dias. Lembre que a folga precisa cair num domingo de tempos em tempos: dá para dar esse domingo na aba Mês.</p></details>
+      <details><summary>Dá para ninguém folgar no fim de semana?</summary><p>Sim. Na aba Semana, toque no movimento do sábado e do domingo até aparecer "sem folga". O botão "Distribuir folgas" passa a dar as 2 folgas só de segunda a sexta, e a nota avisa se alguém ficar de folga num desses dias. Lembre que a folga precisa cair num domingo de tempos em tempos: dá para dar esse domingo na aba Mês.</p></details>
       <details><summary>Feriados</summary><p>O app marca os feriados nacionais (★). Feriados do estado e da cidade não entram. Como fica o trabalho em feriado (folga compensatória ou pagamento em dobro) segue a convenção coletiva.</p></details>
       <details><summary>Isso substitui o contador?</summary><p>Não. O app organiza e confere a escala, mas as regras da sua convenção coletiva e a orientação do contador ou do jurídico vêm primeiro.</p></details>
     </section>
@@ -458,7 +545,7 @@
       <label class="campo" id="f-jornada-outra-c" ${jOutra ? '' : 'hidden'}><span>Horas por dia (hh:mm)</span><input id="f-jornada-outra" type="time" value="${esc(ES.relogio(r.jornadaMin))}"></label>
       <div class="resultado-horario" id="f-resultado"></div>
       <fieldset class="campo"><legend>Folgas da semana <span class="muted">(toque em 2 dias)</span></legend>
-        <div class="dias-escolha">${ES.DIAS.map((n, d) => `<button type="button" data-acao="f-folga" data-d="${d}" aria-pressed="${r.folgas.includes(d)}"${diaSemFolga(r.unidadeId, d) ? ' title="Dia sem folga nesta unidade"' : ''}>${n}${diaSemFolga(r.unidadeId, d) ? ' 🚫' : ''}</button>`).join('')}</div>
+        <div class="dias-escolha">${ES.DIAS.map((n, d) => `<button type="button" data-acao="f-folga" data-d="${d}" aria-pressed="${r.folgas.includes(d)}"${diaSemFolga(r.unidadeId, d) ? ' title="Dia sem folga nesta unidade"' : ''}>${n}${diaSemFolga(r.unidadeId, d) ? icone('ban', 'mini') : ''}</button>`).join('')}</div>
         <span class="dica-campo" id="f-folgas-txt"></span></fieldset>
       <details class="abrir" ${r.antes ? 'open' : ''}><summary>Horário de antes do 5x2 (opcional, para comparar)</summary>
         <div class="form-2"><label class="campo"><span>Entrada antes</span><input id="f-a-ent" type="time" value="${esc(r.antes ? r.antes.entrada : '')}"></label><label class="campo"><span>Saída antes</span><input id="f-a-sai" type="time" value="${esc(r.antes ? r.antes.saida : '')}"></label></div>
@@ -484,11 +571,11 @@
     const r = rasc, t = ES.turno(r), sem = r.jornadaMin * 5;
     const ok = sem <= 44 * 60 && !(r.jornadaMin > 360 && r.intervaloMin < 60) && 1440 - r.jornadaMin - r.intervaloMin >= 660;
     $('#f-resultado').innerHTML = t
-      ? `<div><small>Horário 5x2</small><span class="grande">${esc(r.entrada)} – ${ES.relogio(t.fim)}</span>${t.fim > 1440 ? '<small>sai no dia seguinte</small>' : ''}</div><div style="text-align:right"><small>${ES.duracao(r.jornadaMin)} por dia + ${ES.intervaloTxt(r.intervaloMin)} de intervalo</small><b>${ES.duracaoCurta(sem)} por semana</b> ${ok ? '✓' : '⚠️'}</div>`
+      ? `<div><small>Horário 5x2</small><span class="grande">${esc(r.entrada)} – ${ES.relogio(t.fim)}</span>${t.fim > 1440 ? '<small>sai no dia seguinte</small>' : ''}</div><div style="text-align:right"><small>${ES.duracao(r.jornadaMin)} por dia + ${ES.intervaloTxt(r.intervaloMin)} de intervalo</small><b>${ES.duracaoCurta(sem)} por semana</b> ${ok ? icone('check-circle', 'ok-txt') : icone('triangle', 'mal-txt')}</div>`
       : '<div><small>Horário 5x2</small><span class="grande">--:--</span></div><small>Escolha a hora de entrada</small>';
     const n = r.folgas.length;
     const travados = r.folgas.filter(d => diaSemFolga(r.unidadeId, d));
-    $('#f-folgas-txt').innerHTML = travados.length ? `<span class="mal-txt">🚫 ${esc(ES.listaDias(travados))}: nesta unidade ninguém folga nesse dia.</span>` : n === 2 ? `<span class="ok-txt">✓ Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
+    $('#f-folgas-txt').innerHTML = travados.length ? `<span class="mal-txt">${esc(ES.listaDias(travados))}: nesta unidade ninguém folga nesse dia.</span>` : n === 2 ? `<span class="ok-txt">✓ Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
     const at = $('#f-antes-txt');
     if (r.antes && t) {
       let dur = (ES.hm(r.antes.saida) - ES.hm(r.antes.entrada) + 1440) % 1440 - r.antes.intervaloMin;
@@ -516,7 +603,7 @@
     if (novo) { r.id = idNovo('p'); S.pessoas.push(r); }
     else S.pessoas[S.pessoas.findIndex(p => p.id === r.id)] = r;
     salvar(); fecharModal(); render();
-    toast(novo ? `${primeiro(r.nome)} entrou na escala ✓` : 'Salvo ✓');
+    toast(novo ? `${primeiro(r.nome)} entrou na escala` : 'Salvo');
   }
   function calPessoa(ctx) {
     const p = pessoa(ctx.id); if (!p) return '';
@@ -528,13 +615,13 @@
       cel += `<button class="${e}${p.excecoes[k] ? ' mudou' : ''}${fer[k] ? ' fer' : ''}" data-acao="menu-dia" data-p="${esc(p.id)}" data-k="${k}" ${k === hIso ? 'style="outline:2px solid var(--foco)"' : ''} title="${fer[k] ? esc(fer[k].nome) : ''}" aria-label="${d}: ${rotuloEstado(e)}">${d}<small>${e === 'T' ? esc(p.entrada) : rotuloEstado(e)}</small></button>`;
     }
     const extra = [r.conta.FE ? `${r.conta.FE} de férias` : '', r.conta.AT ? `${r.conta.AT} de atestado/falta` : ''].filter(Boolean).join(' · ');
-    return `<div class="mes-nav" style="justify-content:center;margin-bottom:12px"><button class="btn-icone" data-acao="mes-pessoa" data-delta="-1" aria-label="Mês anterior">‹</button><strong>${ES.MESES[m]} ${y}</strong><button class="btn-icone" data-acao="mes-pessoa" data-delta="1" aria-label="Próximo mês">›</button></div>
+    return `<div class="mes-nav" style="justify-content:center;margin-bottom:12px"><button class="btn-icone" data-acao="mes-pessoa" data-delta="-1" aria-label="Mês anterior">${icone('chevron-left')}</button><strong>${ES.MESES[m]} ${y}</strong><button class="btn-icone" data-acao="mes-pessoa" data-delta="1" aria-label="Próximo mês">${icone('chevron-right')}</button></div>
       <div class="cal">${cel}</div>
       <div class="resumo-linha"><div><b>${r.conta.T}</b><span>dias de trabalho</span></div><div><b>${r.conta.F}</b><span>folgas</span></div><div><b>${Math.round(r.horas / 60)}h</b><span>no mês</span></div></div>
       ${extra ? `<p class="pequeno" style="margin-bottom:8px">${extra}</p>` : ''}
       <p class="pequeno"><b>Datas de folga:</b> ${esc(ES.listaDatas(r.datasFolga, m))}</p>
       <p class="dica-campo" style="margin-top:6px">Toque num dia para marcar férias, atestado ou trocar a folga só naquele dia.</p>
-      <div class="modal-rodape"><button class="btn btn-whats" data-acao="whats-pessoa">Enviar no WhatsApp</button><button class="btn" data-acao="copiar-pessoa">Copiar texto</button><button class="btn btn-pri" data-acao="imprimir-pessoa">🖨️ Imprimir ficha</button></div>`;
+      <div class="modal-rodape"><button class="btn btn-whats" data-acao="whats-pessoa">Enviar no WhatsApp</button><button class="btn" data-acao="copiar-pessoa">Copiar texto</button><button class="btn btn-pri" data-acao="imprimir-pessoa">${icone('printer')}Imprimir ficha</button></div>`;
   }
   function atualizarModalPessoa() {
     if (!modalCtx || modalCtx.tipo !== 'pessoa') return;
@@ -578,7 +665,7 @@
       S.pessoas.push(...novos);
       if ($('#v-dist').checked) { const r = ES.distribuir(unidade(uid), equipeDe(uid), { apenas: new Set(novos.map(p => p.id)) }); novos.forEach(p => { p.folgas = r[p.id] || []; }); }
       salvar(); fecharModal(); render();
-      toast(`${novos.length} pessoa${novos.length > 1 ? 's' : ''} adicionada${novos.length > 1 ? 's' : ''} ✓`, antes);
+      toast(`${novos.length} pessoa${novos.length > 1 ? 's' : ''} adicionada${novos.length > 1 ? 's' : ''}`, antes);
     });
   }
   let rascU = null;
@@ -588,7 +675,7 @@
     abrirModal(u ? 'Editar unidade' : 'Nova unidade', `<form class="form" id="form-unidade">
       <label class="campo"><span>Nome da unidade (restaurante)</span><input id="u-nome" value="${esc(rascU.nome)}" maxlength="60" placeholder="Ex.: Restaurante Centro"></label>
       <fieldset class="campo"><legend>Movimento de cada dia <span class="muted">(toque para mudar)</span></legend><div class="dias-escolha" id="u-dias"></div>
-      <span class="dica-campo">Normal, forte, 🚫 sem folga (a equipe toda trabalha), calmo ou fechado. O botão "Distribuir folgas" usa isso para deixar mais gente nos dias fortes e não dar folga nos dias sem folga.</span></fieldset>
+      <span class="dica-campo">Normal, forte, sem folga (a equipe toda trabalha), calmo ou fechado. O botão "Distribuir folgas" usa isso para deixar mais gente nos dias fortes e não dar folga nos dias sem folga.</span></fieldset>
       <div class="modal-rodape">${u ? '<button type="button" class="btn btn-perigo" data-acao="excluir-unidade" style="margin-right:auto">Excluir</button>' : ''}<button type="button" class="btn" data-fechar>Cancelar</button><button class="btn btn-pri" type="submit">Salvar</button></div></form>`, { tipo: 'unidade', id });
     desenharDiasUnidade();
     $('#form-unidade').addEventListener('submit', e => {
@@ -596,11 +683,11 @@
       rascU.nome = texto($('#u-nome').value, 60) || 'Unidade';
       if (!rascU.id) { rascU.id = idNovo('u'); S.unidades.push(rascU); }
       else S.unidades[S.unidades.findIndex(x => x.id === rascU.id)] = rascU;
-      salvar(); fecharModal(); render(); toast('Unidade salva ✓');
+      salvar(); fecharModal(); render(); toast('Unidade salva');
     });
   }
   function desenharDiasUnidade() {
-    $('#u-dias').innerHTML = ES.DIAS.map((n, d) => { const r = rascU; const t = !r.aberto[d] ? '🔒' : MOV[r.movimento[d]].emoji || '•'; return `<button type="button" data-acao="u-dia" data-d="${d}" aria-pressed="${!r.aberto[d]}" aria-label="${ES.DIAS_LONGOS[d]}: ${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}" title="${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}">${n}<br><span style="font-size:15px">${t}</span><br><small style="font-weight:600">${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}</small></button>`; }).join('');
+    $('#u-dias').innerHTML = ES.DIAS.map((n, d) => { const r = rascU; const t = !r.aberto[d] ? icone('lock') : MOV[r.movimento[d]].ic ? icone(MOV[r.movimento[d]].ic) : ''; return `<button type="button" data-acao="u-dia" data-d="${d}" aria-pressed="${!r.aberto[d]}" aria-label="${ES.DIAS_LONGOS[d]}: ${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}" title="${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}"><span class="ud-dia">${n}</span><span class="ud-ic">${t}</span><small>${!r.aberto[d] ? 'fechado' : MOV[r.movimento[d]].nome}</small></button>`; }).join('');
   }
   const cicloMov = (u, d) => { // normal → forte → sem folga → calmo → fechado → normal
     if (!u.aberto[d]) { u.aberto[d] = 1; u.movimento[d] = 1; return; }
@@ -696,7 +783,7 @@
       S.pessoas.push(...r.pessoas);
       S = higienizar(S); salvar();
       res.innerHTML = `<span class="ok-txt">✓ ${r.pessoas.length} pessoas em ${r.unidades.length} unidade${r.unidades.length > 1 ? 's' : ''}: ${r.unidades.map(u => esc(u.nome)).join(', ')}.</span>${r.avisos.length ? `<br>${r.avisos.slice(0, 8).map(esc).join('<br>')}` : ''}<br><a href="#semana">Ver a semana ›</a>`;
-      toast(`Planilha importada: ${r.pessoas.length} pessoas ✓`, antes);
+      toast(`Planilha importada: ${r.pessoas.length} pessoas`, antes);
     } catch (e) { res.innerHTML = `<span class="mal-txt">${esc(e.message || 'Não consegui ler a planilha.')}</span>`; }
   }
   function baixar(nome, conteudo, tipo) {
@@ -761,7 +848,7 @@
       }
       case 'mes-pessoa': if (modalCtx) { const dt = new Date(modalCtx.ano, modalCtx.mes + +b.dataset.delta, 1); modalCtx.ano = dt.getFullYear(); modalCtx.mes = dt.getMonth(); atualizarModalPessoa(); } break;
       case 'whats-pessoa': { const p = pessoa(modalCtx.id); window.open('https://wa.me/?text=' + encodeURIComponent(textoWhats(p, modalCtx.ano, modalCtx.mes)), '_blank', 'noopener'); break; }
-      case 'copiar-pessoa': { const p = pessoa(modalCtx.id); navigator.clipboard.writeText(textoWhats(p, modalCtx.ano, modalCtx.mes)).then(() => toast('Texto copiado ✓'), () => toast('Não consegui copiar.')); break; }
+      case 'copiar-pessoa': { const p = pessoa(modalCtx.id); navigator.clipboard.writeText(textoWhats(p, modalCtx.ano, modalCtx.mes)).then(() => toast('Texto copiado'), () => toast('Não consegui copiar.')); break; }
       case 'imprimir-pessoa': { const p = pessoa(modalCtx.id); imprimir(fichaHtml(p, modalCtx.ano, modalCtx.mes, 1, 1)); break; }
       case 'menu-dia': if (menuCtx && menuCtx.btn === b) fecharMenu(); else abrirMenuDia(b); break;
       case 'dia-estado': {
@@ -777,7 +864,7 @@
         const i = p.folgas.indexOf(d); if (i >= 0) p.folgas.splice(i, 1); else p.folgas.push(d);
         salvar(); render();
         const nb = $(`.cel[data-p="${CSS.escape(p.id)}"][data-d="${d}"]`); if (nb) { nb.classList.add('pulse'); nb.focus({ preventScroll: true }); }
-        if (p.folgas.includes(d) && diaSemFolga(p.unidadeId, d)) toast(`${ES.DIAS_LONGOS[d]} está como 🚫 sem folga nesta unidade`);
+        if (p.folgas.includes(d) && diaSemFolga(p.unidadeId, d)) toast(`${ES.DIAS_LONGOS[d]} está como sem folga nesta unidade`);
         else if (p.folgas.length !== 2) toast(`${primeiro(p.nome)} está com ${p.folgas.length} folga${p.folgas.length === 1 ? '' : 's'} (o 5x2 tem 2)`);
         break;
       }
@@ -786,7 +873,7 @@
       case 'aplicar-dist': {
         const uid = b.dataset.u, r = calcularDist(uid), antes = foto();
         let n = 0; equipeDe(uid).forEach(p => { if (r[p.id] && r[p.id].join() !== [...p.folgas].sort((x, y) => x - y).join()) { p.folgas = r[p.id]; n++; } });
-        salvar(); fecharModal(); render(); toast(n ? `✨ Folgas de ${n} pessoa${n > 1 ? 's' : ''} distribuídas` : 'Nada mudou', n ? antes : null); break;
+        salvar(); fecharModal(); render(); toast(n ? `Folgas de ${n} pessoa${n > 1 ? 's' : ''} distribuídas` : 'Nada mudou', n ? antes : null); break;
       }
       case 'editar-unidade': abrirUnidade(b.dataset.id); break;
       case 'nova-unidade': abrirUnidade(null); break;
@@ -801,7 +888,7 @@
       case 'mes': { const dt = new Date(S.ano, S.mes + +b.dataset.delta, 1); S.ano = dt.getFullYear(); S.mes = dt.getMonth(); salvar(); render(); break; }
       case 'imprimir-fichas': { const g = pessoasVisiveis(); imprimir(g.map((p, i) => fichaHtml(p, S.ano, S.mes, i + 1, g.length)).join('')); break; }
       case 'imprimir-quadro': imprimir(unidadesVisiveis().filter(u => equipeDe(u.id).length).map(u => quadroHtml(u, S.ano, S.mes)).join('')); break;
-      case 'backup': baixar(`escala-5x2-${hojeIso()}.json`, JSON.stringify({ app: 'Escala 5x2 · Gestão A&B', ...S }, null, 1), 'application/json'); toast('Cópia baixada ✓'); break;
+      case 'backup': baixar(`escala-5x2-${hojeIso()}.json`, JSON.stringify({ app: 'Escala 5x2 · Gestão A&B', ...S }, null, 1), 'application/json'); toast('Cópia baixada'); break;
       case 'apagar-tudo': {
         if (!confirm('Apagar todas as unidades e pessoas deste aparelho?')) break;
         const antes = foto(); S.unidades = []; S.pessoas = []; salvar(); render(); toast('Tudo apagado', antes); break;
@@ -822,7 +909,7 @@
       const f = e.target.files[0]; e.target.value = '';
       f.text().then(t => {
         const x = JSON.parse(t); if (!x || x.v !== 1) throw new Error();
-        const antes = foto(); S = higienizar(x); salvar(); render(); toast(`Cópia restaurada: ${S.pessoas.length} pessoas ✓`, antes);
+        const antes = foto(); S = higienizar(x); salvar(); render(); toast(`Cópia restaurada: ${S.pessoas.length} pessoas`, antes);
       }).catch(() => toast('Esse arquivo não é uma cópia do Escala 5x2.'));
     }
   });
@@ -860,22 +947,23 @@
       ps = ps.concat(salvo.pessoas.filter(p => p && !ps.some(x => x.id === p.id)));
     }
     S.unidades = us; S.pessoas = ps; S.filtro = 'todas'; S = higienizar(S); salvar();
-    if (S.pessoas.length) irPara('hoje', () => toast('Exemplo apagado. Esta é a sua escala ✓', antes));
-    else irPara('equipe', () => { if (!S.unidades.length) abrirUnidade(null); toast('Exemplo apagado ✓', antes); });
+    if (S.pessoas.length) irPara('hoje', () => toast('Exemplo apagado. Esta é a sua escala', antes));
+    else irPara('equipe', () => { if (!S.unidades.length) abrirUnidade(null); toast('Exemplo apagado', antes); });
   }
-  const faixaExemplo = () => exemploAtivo() && !tour ? `<div class="faixa-exemplo"><span>👀 Você está vendo um <b>restaurante de exemplo</b> com nomes inventados.</span>
-    <span class="acoes"><button class="btn btn-peq" data-acao="tour">▶ Ver o tour</button><button class="btn btn-peq btn-verm" data-acao="apagar-exemplo">🧹 Apagar exemplo e ${temEscalaGuardada() ? 'voltar para a minha escala' : 'começar do zero'}</button></span></div>` : '';
+  const faixaExemplo = () => exemploAtivo() && !tour ? `<div class="faixa-exemplo"><span class="faixa-txt">${icone('info')}<span><b>Restaurante de exemplo</b>, com nomes inventados</span></span>
+    <span class="acoes"><button class="btn btn-peq" data-acao="tour">Ver o tour</button><button class="btn btn-peq btn-pri" data-acao="apagar-exemplo">Apagar exemplo<span class="so-largo"> e ${temEscalaGuardada() ? 'voltar para a minha escala' : 'começar do zero'}</span></button></span></div>` : '';
 
   const PASSOS = [
     { aba: 'hoje', alvo: '.kpis', titulo: 'O dia num olhar', texto: 'Quantas pessoas estão na casa, quantas estão de folga e quantas horas a equipe trabalha no dia. As setas ‹ › lá em cima mostram outros dias.' },
     { aba: 'hoje', alvo: '.kpi-nota', titulo: 'Nota da escala', texto: 'Começa em 100 e perde pontos quando falta folga, o intervalo é curto, alguém passa de 44h na semana ou um dia fica sem ninguém. Toque nela para ver o que ajustar.' },
     { aba: 'hoje', alvo: '.linha-tempo', card: true, titulo: 'Linha do tempo', texto: 'Cada barra é o turno de uma pessoa, separado por função. A linha vermelha marca a hora de agora. Tocando numa barra você abre a ficha da pessoa.' },
-    { aba: 'semana', alvo: '.grade-semana thead', titulo: 'O movimento de cada dia', texto: 'Toque no dia para mudar: normal, 🔥 forte, 🚫 sem folga (ninguém folga), 😌 calmo ou 🔒 fechado. As folgas automáticas seguem isso.' },
+    { aba: 'semana', alvo: '.grade-semana thead', titulo: 'O movimento de cada dia', texto: 'Toque no dia para mudar: normal, forte, sem folga (ninguém folga), calmo ou fechado. As folgas automáticas seguem isso.' },
     { aba: 'semana', alvo: '.grade-semana tbody tr:not(.grupo-cab)', titulo: 'Dar ou tirar folga', texto: 'Cada quadradinho é um dia. Toque para trocar entre T (trabalho) e FOLGA. Na 5x2 cada pessoa tem 2 folgas por semana.' },
-    { aba: 'semana', alvo: '[data-acao="distribuir"]', titulo: '✨ Distribuir folgas', texto: 'Quer ir mais rápido? O app monta as folgas da equipe toda sozinho, deixando mais gente nos dias fortes. Antes de aplicar ele mostra o que muda, e dá para desfazer.' },
+    { aba: 'semana', alvo: '[data-acao="distribuir"]', titulo: 'Distribuir folgas', texto: 'Quer ir mais rápido? O app monta as folgas da equipe toda sozinho, deixando mais gente nos dias fortes. Antes de aplicar ele mostra o que muda, e dá para desfazer.' },
     { aba: 'semana', alvo: '.grade-semana tfoot', titulo: 'Quanta gente fica', texto: 'Aqui embaixo aparece quantas pessoas trabalham em cada dia, no total e por função. Vermelho é dia aberto sem ninguém.' },
     { aba: 'mes', alvo: '.grade-mes', titulo: 'O mês inteiro', texto: 'Toque no dia de alguém para marcar férias, atestado ou trocar a folga só naquela data. Os feriados nacionais aparecem com ★.' },
     { aba: 'mes', alvo: '[data-acao="imprimir-fichas"]', titulo: 'Fichas para assinar', texto: 'Imprima a ficha do mês de cada pessoa, pronta para assinar, ou o quadro do mês para pendurar na cozinha.' },
+    { aba: 'geral', alvo: '.geral-unidades', titulo: 'Tudo de uma vez', texto: 'Cada unidade numa linha: quem trabalha, quem folga e as horas do mês. Embaixo, quantas pessoas de cada função trabalham em cada dia.' },
     { aba: 'equipe', alvo: '#tela .cab .acoes', titulo: 'Cadastre a sua equipe', texto: 'Uma pessoa por vez ou várias de uma vez, colando uma lista. Você põe a hora de entrada e o app calcula a saída (8h24 de trabalho + 1h de intervalo).' },
     { aba: 'mais', alvo: '#imp-arquivo', card: true, titulo: 'Já tem planilha?', texto: 'Importe a escala da sua planilha (.xlsx ou .csv). Tudo fica só neste aparelho, sem login. De vez em quando, baixe uma cópia de segurança.' }
   ];
@@ -907,21 +995,21 @@
     const i = tour.i, n = PASSOS.length, bal = $('#tour .tour-balao');
     if (i < 0) {
       const propria = S.pessoas.length && !exemploAtivo();
-      bal.innerHTML = `<div class="tour-emoji" aria-hidden="true">👋</div><h2 id="tour-titulo">${propria ? 'Tour guiado' : 'Primeira vez aqui?'}</h2>
+      bal.innerHTML = `<h2 id="tour-titulo">${propria ? 'Tour guiado' : 'Primeira vez aqui?'}</h2>
         <p>Em 1 minuto eu mostro como montar a escala 5x2 usando um restaurante de exemplo, com nomes inventados.${propria ? ' A sua escala fica guardada e volta no final.' : ' No final você apaga o exemplo e começa a sua.'}</p>
-        <div class="tour-botoes"><button class="btn" data-tour="fechar">Agora não</button><button class="btn btn-verm" data-tour="comecar">Começar o tour ›</button></div>`;
+        <div class="tour-botoes"><button class="btn" data-tour="fechar">Agora não</button><button class="btn btn-pri" data-tour="comecar">Começar o tour</button></div>`;
     } else if (i >= n) {
       const volta = temEscalaGuardada();
-      bal.innerHTML = `<div class="tour-emoji" aria-hidden="true">🎉</div><h2 id="tour-titulo">Pronto, agora é com você!</h2>
+      bal.innerHTML = `<h2 id="tour-titulo">Pronto, agora é com você</h2>
         <p>${volta ? 'Apague o exemplo para voltar para a sua escala.' : 'Apague o exemplo e comece a sua escala do zero: primeiro o nome do restaurante, depois a equipe.'}</p>
-        <div class="tour-botoes coluna"><button class="btn btn-verm" data-tour="apagar">🧹 Apagar o exemplo e ${volta ? 'voltar para a minha escala' : 'começar do zero'}</button><button class="btn" data-tour="continuar">Continuar vendo o exemplo</button></div>
+        <div class="tour-botoes coluna"><button class="btn btn-pri" data-tour="apagar">Apagar o exemplo e ${volta ? 'voltar para a minha escala' : 'começar do zero'}</button><button class="btn" data-tour="continuar">Continuar vendo o exemplo</button></div>
         <p class="pequeno muted" style="margin-top:12px">O tour fica em Mais, se quiser ver de novo.</p>`;
     } else {
       const p = PASSOS[i];
-      bal.innerHTML = `<div class="tour-topo"><span class="tour-conta">${i + 1} de ${n}</span><button class="tour-x" data-tour="pular">Pular tour ✕</button></div>
+      bal.innerHTML = `<div class="tour-topo"><span class="tour-conta">${i + 1} de ${n}</span><button class="tour-x" data-tour="pular">Pular tour</button></div>
         <h2 id="tour-titulo">${p.titulo}</h2><p>${p.texto}</p>
         <div class="tour-progresso" aria-hidden="true"><i style="width:${(i + 1) / n * 100}%"></i></div>
-        <div class="tour-botoes">${i > 0 ? '<button class="btn" data-tour="voltar">‹ Voltar</button>' : ''}<button class="btn btn-pri" data-tour="proximo">${i === n - 1 ? 'Terminar ✓' : 'Próximo ›'}</button></div>`;
+        <div class="tour-botoes">${i > 0 ? '<button class="btn" data-tour="voltar">Voltar</button>' : ''}<button class="btn btn-pri" data-tour="proximo">${i === n - 1 ? 'Terminar' : 'Próximo'}</button></div>`;
     }
     alvoTour = i >= 0 && i < n ? acharAlvo(PASSOS[i]) : null;
     bal.classList.remove('entra'); void bal.offsetWidth; bal.classList.add('entra');

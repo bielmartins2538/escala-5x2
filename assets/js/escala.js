@@ -154,8 +154,8 @@
         const cob = coberturaSemana(gente);
         const vazios = [0, 1, 2, 3, 4, 5, 6].filter(d => aberto[d] && cob[d] === 0);
         if (!vazios.length) return;
-        if (gente.length === 1) sozinhos.push(`${c.nome} ${c.emoji} (${vazios.map(d => DIAS[d]).join(', ')})`);
-        else add('aviso', 5, `${u.nome}: ${vazios.map(d => DIAS[d]).join(', ')} fica sem ninguém de ${c.nome} ${c.emoji}.`, { unidadeId: u.id });
+        if (gente.length === 1) sozinhos.push(`${c.nome} (${vazios.map(d => DIAS[d]).join(', ')})`);
+        else add('aviso', 5, `${u.nome}: ${vazios.map(d => DIAS[d]).join(', ')} fica sem ninguém de ${c.nome}.`, { unidadeId: u.id });
       });
       if (sozinhos.length) add('dica', 1, `${u.nome}: só 1 pessoa em ${sozinhos.join(', ')}. Na folga dela ninguém cobre: combine quem assume.`, { unidadeId: u.id });
       const cob = coberturaSemana(equipe);

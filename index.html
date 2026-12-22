@@ -12,10 +12,34 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/app.css?v=6">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css?v=7">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <!-- ícones de linha no traçado do Lucide (ISC) -->
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-week" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 15h10"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="i-octagon" viewBox="0 0 24 24"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  </svg>
   <a class="pular" href="#tela">Pular para o conteúdo</a>
   <header class="topo">
     <div class="topo-linha">
@@ -24,11 +48,12 @@
         <span><strong>Escala 5x2</strong><small>por Gestão A&amp;B</small></span>
       </a>
       <nav class="abas" aria-label="Seções">
-        <a href="#hoje" data-aba="hoje"><span aria-hidden="true">☀️</span>Hoje</a>
-        <a href="#semana" data-aba="semana"><span aria-hidden="true">🗓️</span>Semana</a>
-        <a href="#mes" data-aba="mes"><span aria-hidden="true">📅</span>Mês</a>
-        <a href="#equipe" data-aba="equipe"><span aria-hidden="true">👥</span>Equipe</a>
-        <a href="#mais" data-aba="mais"><span aria-hidden="true">⚙️</span>Mais</a>
+        <a href="#hoje" data-aba="hoje"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Hoje</a>
+        <a href="#geral" data-aba="geral"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Geral</a>
+        <a href="#semana" data-aba="semana"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>Semana</a>
+        <a href="#mes" data-aba="mes"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Mês</a>
+        <a href="#equipe" data-aba="equipe"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Equipe</a>
+        <a href="#mais" data-aba="mais"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Mais</a>
       </nav>
     </div>
     <div class="filtro-unidade" id="filtro-unidade" role="group" aria-label="Unidade"></div>
@@ -44,7 +69,7 @@
   <div class="modal" id="modal" hidden>
     <div class="modal-fundo" data-fechar></div>
     <div class="modal-caixa" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-      <div class="modal-topo"><h2 id="modal-titulo"></h2><button class="btn-icone" data-fechar aria-label="Fechar">✕</button></div>
+      <div class="modal-topo"><h2 id="modal-titulo"></h2><button class="btn-icone" data-fechar aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="modal-corpo" id="modal-corpo"></div>
     </div>
   </div>
@@ -57,9 +82,9 @@
   </div>
   <div id="impressao" aria-hidden="true"></div>
 
-  <script src="assets/js/escala.js?v=6"></script>
-  <script src="assets/js/planilha.js?v=6"></script>
-  <script src="assets/js/exemplo.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/escala.js?v=7"></script>
+  <script src="assets/js/planilha.js?v=7"></script>
+  <script src="assets/js/exemplo.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
 </body>
 </html>

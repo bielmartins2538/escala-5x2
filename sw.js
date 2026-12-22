@@ -1,5 +1,5 @@
 /* Escala 5x2 · Funciona sem internet: busca sempre a versão nova primeiro e usa a cópia guardada só quando estiver offline. */
-const CACHE = 'escala5x2-v1';
+const CACHE = 'escala5x2-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('escala5x2-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
