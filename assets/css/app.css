@@ -70,6 +70,7 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 16
 .pequeno { font-size: 13px; }
 .grade-2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
 .grade-2 > .card + .card { margin-top: 0; }
+.grade-2 > * { min-width: 0; }
 @media (min-width: 900px) { .grade-2 { grid-template-columns: 1.6fr 1fr; align-items: start; } }
 
 /* botões */
@@ -291,7 +292,7 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 16
 .cal button.F.fer::after { color: #FFD7A0; }
 
 /* ---------- Equipe ---------- */
-.busca { flex: 1; min-width: 200px; border: 1px solid var(--linha-forte); border-radius: var(--raio-sm); padding: 8px 12px; min-height: 40px; background: #fff; }
+.busca { display: block; width: min(360px, 100%); border: 1px solid var(--linha-forte); border-radius: var(--raio-sm); padding: 8px 12px; min-height: 40px; background: #fff; }
 .busca:focus { outline: none; border-color: var(--azul-700); box-shadow: 0 0 0 3px rgba(21, 64, 119, .14); }
 .unidade-bloco { margin-top: 24px; }
 .unidade-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -507,5 +508,7 @@ details.abrir[open] summary { margin-bottom: 12px; }
   .so-curto { display: inline; }
   .lt-eixo span { overflow: visible; }
   .lt-eixo span:nth-child(even) { color: transparent; }
+  .lt-eixo span:last-child { overflow: hidden; }
+  .linha-tempo { overflow: hidden; padding-top: 20px; margin-top: -20px; }
   .faixa-exemplo .faixa-txt > span { overflow: visible; }
 }

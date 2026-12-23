@@ -477,7 +477,7 @@
         <label class="pequeno" style="display:block;margin-top:10px"><input type="checkbox" id="imp-substituir"> Apagar a equipe atual antes de importar</label>
         <div id="imp-res" class="pequeno" style="margin-top:10px"></div></section>
       <section class="card"><h2>Cópia de segurança</h2><p class="muted pequeno" style="margin:4px 0 12px">Os dados ficam só neste navegador. Baixe uma cópia para guardar ou passar para outro celular ou computador.</p>
-        <div class="acoes"><button class="btn" data-acao="backup">⬇️ Baixar cópia</button><label class="btn arquivo">⬆️ Restaurar cópia<input type="file" id="restaurar" accept=".json,application/json"></label></div></section>
+        <div class="acoes"><button class="btn" data-acao="backup">${icone('download')}Baixar cópia</button><label class="btn arquivo">${icone('upload')}Restaurar cópia<input type="file" id="restaurar" accept=".json,application/json"></label></div></section>
       <section class="card"><h2>Tour e exemplo</h2><p class="muted pequeno" style="margin:4px 0 12px">O tour mostra o app com um restaurante de exemplo. Se você já tem uma escala, ela fica guardada e volta quando você apagar o exemplo.</p>
         <div class="acoes"><button class="btn btn-pri" data-acao="tour">Ver o tour</button><button class="btn" data-acao="exemplo">Carregar exemplo</button><button class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div></section>
     </div>
@@ -576,7 +576,7 @@
       : '<div><small>Horário 5x2</small><span class="grande">--:--</span></div><small>Escolha a hora de entrada</small>';
     const n = r.folgas.length;
     const travados = r.folgas.filter(d => diaSemFolga(r.unidadeId, d));
-    $('#f-folgas-txt').innerHTML = travados.length ? `<span class="mal-txt">${esc(ES.listaDias(travados))}: nesta unidade ninguém folga nesse dia.</span>` : n === 2 ? `<span class="ok-txt">✓ Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
+    $('#f-folgas-txt').innerHTML = travados.length ? `<span class="mal-txt">${esc(ES.listaDias(travados))}: nesta unidade ninguém folga nesse dia.</span>` : n === 2 ? `<span class="ok-txt">Folga ${esc(ES.listaDias(r.folgas))}</span>` : n < 2 ? `Escolha mais ${2 - n} dia${n === 1 ? '' : 's'}.` : `<span class="mal-txt">${n} folgas: o 5x2 tem 2.</span>`;
     const at = $('#f-antes-txt');
     if (r.antes && t) {
       let dur = (ES.hm(r.antes.saida) - ES.hm(r.antes.entrada) + 1440) % 1440 - r.antes.intervaloMin;
@@ -783,7 +783,7 @@
       });
       S.pessoas.push(...r.pessoas);
       S = higienizar(S); salvar();
-      res.innerHTML = `<span class="ok-txt">✓ ${r.pessoas.length} pessoas em ${r.unidades.length} unidade${r.unidades.length > 1 ? 's' : ''}: ${r.unidades.map(u => esc(u.nome)).join(', ')}.</span>${r.avisos.length ? `<br>${r.avisos.slice(0, 8).map(esc).join('<br>')}` : ''}<br><a href="#semana">Ver a semana ›</a>`;
+      res.innerHTML = `<span class="ok-txt">${r.pessoas.length} pessoas em ${r.unidades.length} unidade${r.unidades.length > 1 ? 's' : ''}: ${r.unidades.map(u => esc(u.nome)).join(', ')}.</span>${r.avisos.length ? `<br>${r.avisos.slice(0, 8).map(esc).join('<br>')}` : ''}<br><a href="#semana">Ver a semana ›</a>`;
       toast(`Planilha importada: ${r.pessoas.length} pessoas`, antes);
     } catch (e) { res.innerHTML = `<span class="mal-txt">${esc(e.message || 'Não consegui ler a planilha.')}</span>`; }
   }
