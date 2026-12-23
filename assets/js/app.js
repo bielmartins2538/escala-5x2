@@ -67,6 +67,7 @@
   const equipeDe = uid => ordenar(S.pessoas.filter(p => p.unidadeId === uid));
   const pessoasVisiveis = () => { const ids = new Set(unidadesVisiveis().map(u => u.id)); return ordenar(S.pessoas.filter(p => ids.has(p.unidadeId))); };
   const primeiro = nome => String(nome).split(' ')[0];
+  const nomeCurto = nome => { const p = String(nome).trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0]; };
   const icone = (n, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
   const horasTxt = min => { const h = Math.floor(min / 60), r = Math.round(min % 60); return h.toLocaleString('pt-BR') + 'h' + (r ? ES.pad(r) : ''); };
 
@@ -293,7 +294,7 @@
     return `<div class="linha-tempo" style="--horas:${horas}">
       <div class="lt-eixo" style="grid-template-columns:repeat(${Math.ceil(horas / passo)},1fr)">${marcas.join('')}</div>
       <div class="lt-corpo">${agoraHtml}${grupos.map(g => `<div class="lt-grupo"><div class="lt-grupo-nome">${esc(g.c.nome)}</div>${g.itens.map(x => `
-        <div class="lt-linha"><div class="lt-nome" title="${esc(x.p.nome)}">${esc(x.p.nome)}</div>
+        <div class="lt-linha"><div class="lt-nome" title="${esc(x.p.nome)}"><span class="so-largo">${esc(x.p.nome)}</span><span class="so-curto">${esc(nomeCurto(x.p.nome))}</span></div>
         <div class="lt-trilho"><button class="lt-barra" data-acao="abrir-pessoa" data-id="${esc(x.p.id)}" style="left:${(x.t.ini - ini) / (fim - ini) * 100}%;width:${(x.t.fim - x.t.ini) / (fim - ini) * 100}%" title="${esc(x.p.nome)}: ${esc(ES.horarioTxt(x.p))}">${esc(x.p.entrada)}–${esc(ES.saida(x.p))}</button></div></div>`).join('')}</div>`).join('')}</div>
     </div>`;
   }
@@ -325,7 +326,7 @@
   }
   function abrirNota() {
     const sau = ES.saude(unidadesVisiveis(), pessoasVisiveis(), S.ano, S.mes);
-    abrirModal('Nota da escala', `<div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${anel(sau.nota, true)}<p class="muted">A nota começa em 100 e perde pontos por folga faltando, intervalo curto, mais de 44h na semana, menos de 11h de descanso entre turnos, função sem ninguém num dia aberto e pouca gente em dia forte. Domingos de folga são conferidos no mês de ${ES.MESES[S.mes]}.</p></div>${listaNota(sau)}`);
+    abrirModal('Nota da escala', `<div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">${anel(sau.nota, true)}<p class="muted">A nota começa em 100 e perde pontos por folga faltando, intervalo curto, mais de 44h na semana (o limite da lei; a escala padrão do app tem 42h), menos de 11h de descanso entre turnos, função sem ninguém num dia aberto e pouca gente em dia forte. Domingos de folga são conferidos no mês de ${ES.MESES[S.mes]}.</p></div>${listaNota(sau)}`);
   }
 
   /* ---------- SEMANA ---------- */
@@ -950,12 +951,12 @@
     if (S.pessoas.length) irPara('hoje', () => toast('Exemplo apagado. Esta é a sua escala', antes));
     else irPara('equipe', () => { if (!S.unidades.length) abrirUnidade(null); toast('Exemplo apagado', antes); });
   }
-  const faixaExemplo = () => exemploAtivo() && !tour ? `<div class="faixa-exemplo"><span class="faixa-txt">${icone('info')}<span><b>Restaurante de exemplo</b>, com nomes inventados</span></span>
+  const faixaExemplo = () => exemploAtivo() && !tour ? `<div class="faixa-exemplo"><span class="faixa-txt">${icone('info')}<span><b><span class="so-largo">Restaurante de exemplo</span><span class="so-curto">Exemplo</span></b><span class="so-largo">, com nomes inventados</span></span></span>
     <span class="acoes"><button class="btn btn-peq" data-acao="tour">Ver o tour</button><button class="btn btn-peq btn-pri" data-acao="apagar-exemplo">Apagar exemplo<span class="so-largo"> e ${temEscalaGuardada() ? 'voltar para a minha escala' : 'começar do zero'}</span></button></span></div>` : '';
 
   const PASSOS = [
     { aba: 'hoje', alvo: '.kpis', titulo: 'O dia num olhar', texto: 'Quantas pessoas estão na casa, quantas estão de folga e quantas horas a equipe trabalha no dia. As setas ‹ › lá em cima mostram outros dias.' },
-    { aba: 'hoje', alvo: '.kpi-nota', titulo: 'Nota da escala', texto: 'Começa em 100 e perde pontos quando falta folga, o intervalo é curto, alguém passa de 44h na semana ou um dia fica sem ninguém. Toque nela para ver o que ajustar.' },
+    { aba: 'hoje', alvo: '.kpi-nota', titulo: 'Nota da escala', texto: 'Começa em 100 e perde pontos quando falta folga, o intervalo é curto, alguém passa do limite da lei (44h por semana; a escala padrão do app tem 42h, 8h24 × 5 dias) ou um dia fica sem ninguém. Toque nela para ver o que ajustar.' },
     { aba: 'hoje', alvo: '.linha-tempo', card: true, titulo: 'Linha do tempo', texto: 'Cada barra é o turno de uma pessoa, separado por função. A linha vermelha marca a hora de agora. Tocando numa barra você abre a ficha da pessoa.' },
     { aba: 'semana', alvo: '.grade-semana thead', titulo: 'O movimento de cada dia', texto: 'Toque no dia para mudar: normal, forte, sem folga (ninguém folga), calmo ou fechado. As folgas automáticas seguem isso.' },
     { aba: 'semana', alvo: '.grade-semana tbody tr:not(.grupo-cab)', titulo: 'Dar ou tirar folga', texto: 'Cada quadradinho é um dia. Toque para trocar entre T (trabalho) e FOLGA. Na 5x2 cada pessoa tem 2 folgas por semana.' },

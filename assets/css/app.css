@@ -501,3 +501,11 @@ details.abrir[open] summary { margin-bottom: 12px; }
 .folha .f-quadro td.AT { background: #FFF1DA; color: #9A5700; font-weight: 800; }
 .folha .f-quadro tfoot td { font-weight: 800; background: #F3F6FA; }
 .btn .so-largo { margin-left: -4px; white-space: pre; }
+/* nomes e rótulos curtos no celular */
+.so-curto { display: none; }
+@media (max-width: 760px) {
+  .so-curto { display: inline; }
+  .lt-eixo span { overflow: visible; }
+  .lt-eixo span:nth-child(even) { color: transparent; }
+  .faixa-exemplo .faixa-txt > span { overflow: visible; }
+}
